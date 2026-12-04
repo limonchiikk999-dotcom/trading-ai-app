@@ -3,58 +3,278 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trading AI App</title>
+    <title>CLVB 91 | Cosmic Trading AI</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
+
+        :root {
+            --bg-space: #05050a;
+            --panel-bg: rgba(20, 20, 35, 0.6);
+            --neon-purple: #9d4edd;
+            --neon-blue: #00f5d4;
+            --neon-pink: #f15bb5;
+            --text-main: #ffffff;
+            --text-muted: #8e8ea0;
+            --border-glass: rgba(157, 78, 221, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; }
+
         body {
-            background-color: #0f0f13;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding-top: 50px;
-            margin: 0;
+            background-color: var(--bg-space);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 245, 212, 0.1), transparent 25%);
         }
-        h1 {
-            color: #a855f7;
-            font-size: 36px;
-            margin-bottom: 10px;
+
+        /* Экран (Страница) */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.4s ease-out forwards;
         }
-        .card {
-            background-color: #1c1c24;
+        .page.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Стеклянная панель */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
             padding: 30px 20px;
-            border-radius: 15px;
-            margin: 20px auto;
+            width: 100%;
             max-width: 400px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            border: 1px solid #2d2d3d;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            overflow: hidden;
         }
-        p {
-            color: #a0a0b0;
-            font-size: 16px;
-            line-height: 1.5;
-        }
-        .btn {
-            background-color: #7c3aed;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 10px;
-            font-size: 16px;
-            margin-top: 20px;
+
+        /* Неоновая кнопка */
+        .btn-neon {
+            background: transparent;
+            color: var(--text-main);
+            border: 2px solid var(--neon-purple);
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: 12px;
             cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(157, 78, 221, 0.2), inset 0 0 10px rgba(157, 78, 221, 0.2);
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-neon:hover, .btn-neon:active {
+            box-shadow: 0 0 20px rgba(157, 78, 221, 0.8), inset 0 0 20px rgba(157, 78, 221, 0.5);
+            background: rgba(157, 78, 221, 0.1);
+            text-shadow: 0 0 8px #fff;
+        }
+
+        /* Главная (Страница 1) */
+        .club-title {
+            font-size: 14px;
+            color: var(--neon-blue);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .club-91 {
+            font-size: 72px;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1;
+            background: linear-gradient(135deg, #fff, var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(157, 78, 221, 0.4);
+            margin-bottom: 20px;
+        }
+
+        /* Треугольник */
+        .triangle-container {
+            width: 200px;
+            height: 160px;
+            margin: 20px auto;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .triangle-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 10px var(--neon-purple));
+        }
+        .triangle-text {
+            position: absolute;
+            bottom: 20px;
+            font-size: 24px;
             font-weight: bold;
-            transition: 0.3s;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-purple);
         }
-        .btn:hover {
-            background-color: #6d28d9;
+
+        /* Страница 2 */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
         }
+        .back-btn {
+            background: none; border: none; color: var(--neon-blue);
+            font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 5px;
+        }
+
+        .chart-box {
+            width: 100%;
+            height: 180px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(0, 245, 212, 0.3);
+            border-radius: 16px;
+            position: relative;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .chart-line {
+            width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 245, 212, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 212, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .chart-svg {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 80%;
+            filter: drop-shadow(0 0 8px var(--neon-blue));
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-title { font-size: 12px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px;}
+        .stat-val { font-size: 24px; font-weight: bold; color: var(--neon-blue); text-shadow: 0 0 10px rgba(0,245,212,0.5);}
+
+        /* Круг с процентами */
+        .circle-progress {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex; align-items: center; justify-content: center;
+            background: conic-gradient(var(--neon-pink) 0%, var(--neon-pink) 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1) 100%);
+            position: relative;
+            box-shadow: 0 0 20px rgba(241, 91, 181, 0.3);
+        }
+        .circle-inner {
+            width: 100px; height: 100px;
+            background: var(--bg-space);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; font-weight: 800; color: #fff;
+        }
+
     </style>
 </head>
 <body>
-    <h1>Trading AI</h1>
-    <div class="card">
-        <p>Привет! Это мой первый сайт для анализа графиков.</p>
-        <p>Скоро здесь появится искусственный интеллект.</p>
-        <button class="btn">Анализировать BTC</button>
+
+    <!-- ЭКРАН 1: Главная -->
+    <div id="page1" class="page active">
+        <div class="glass-panel" style="text-align: center;">
+            <div class="club-title">Cosmic Trading</div>
+            <div class="club-91">CLVB 91</div>
+            
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">
+                Приветствую в клубе. Твой личный AI-помощник для анализа рынка.
+            </p>
+
+            <!-- Треугольник -->
+            <div class="triangle-container">
+                <svg class="triangle-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <polygon points="50,10 90,90 10,90" fill="rgba(157, 78, 221, 0.2)" stroke="var(--neon-purple)" stroke-width="3" />
+                </svg>
+                <div class="triangle-text">91</div>
+            </div>
+
+            <button class="btn-neon" onclick="switchPage('page2')">В будущее</button>
+        </div>
     </div>
+
+    <!-- ЭКРАН 2: Анализ -->
+    <div id="page2" class="page">
+        <div class="header-row">
+            <button class="back-btn" onclick="switchPage('page1')">← Назад</button>
+            <div style="font-weight: bold; color: var(--neon-purple);">AI-Разбор</div>
+        </div>
+
+        <div class="glass-panel">
+            <div class="chart-box">
+                <div class="chart-line"></div>
+                <svg class="chart-svg" viewBox="0 0 100 50" preserveAspectRatio="none">
+                    <path d="M0,40 L10,30 L20,35 L30,20 L40,25 L50,10 L60,15 L70,5 L80,10 L90,2 L100,5" fill="none" stroke="var(--neon-blue)" stroke-width="2"/>
+                </svg>
+                <div style="position: absolute; top: 10px; left: 10px; display: flex; gap: 10px; font-size: 10px; font-weight: bold;">
+                    <span style="color: var(--neon-blue)">Цена</span>
+                    <span style="color: var(--neon-purple)">Уголок</span>
+                    <span style="color: var(--neon-pink)">Прогноз</span>
+                </div>
+            </div>
+
+            <div class="circle-progress">
+                <div class="circle-inner">75%</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Волатильность</div>
+                    <div class="stat-val" style="color: var(--neon-purple); text-shadow: 0 0 10px rgba(157,78,221,0.5);">2%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Риск</div>
+                    <div class="stat-val" style="color: var(--neon-pink); text-shadow: 0 0 10px rgba(241,91,181,0.5);">7%</div>
+                </div>
+            </div>
+
+            <button class="btn-neon" style="border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 245, 212, 0.2);">В сделку</button>
+        </div>
+    </div>
+
+    <script>
+        function switchPage(pageId) {
+            // Скрываем все страницы
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // Показываем нужную
+            document.getElementById(pageId).classList.add('active');
+        }
+    </script>
 </body>
 </html>
