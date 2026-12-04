@@ -9,10 +9,11 @@
 
         :root {
             --bg-space: #05050a;
-            --panel-bg: rgba(20, 20, 35, 0.7);
+            --panel-bg: rgba(20, 20, 35, 0.75);
             --neon-purple: #9d4edd;
             --neon-blue: #00f5d4;
             --neon-pink: #f15bb5;
+            --neon-green: #00ff88;
             --text-main: #ffffff;
             --text-muted: #8e8ea0;
             --border-glass: rgba(157, 78, 221, 0.3);
@@ -24,10 +25,25 @@
             background-color: var(--bg-space);
             color: var(--text-main);
             overflow-x: hidden;
+            /* Космический фон со звездами */
             background-image: 
-                radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.15), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(0, 245, 212, 0.1), transparent 25%);
+                radial-gradient(1px 1px at 20px 30px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 50px 160px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 160px 120px, #fff, rgba(0,0,0,0)),
+                radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.15), transparent 30%),
+                radial-gradient(circle at 85% 30%, rgba(0, 245, 212, 0.1), transparent 30%);
+            background-repeat: repeat;
+            background-size: 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, 100% 100%, 100% 100%;
             min-height: 100vh;
+            animation: stars 100s linear infinite;
+        }
+
+        @keyframes stars {
+            from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+            to { background-position: 0 200px, 0 200px, 0 200px, 0 200px, 0 200px, 0 200px, 0 0, 0 0; }
         }
 
         .page {
@@ -36,6 +52,7 @@
             padding: 20px;
             flex-direction: column;
             align-items: center;
+            justify-content: flex-start; /* Прижимаем к верху, но растягиваем */
             animation: fadeIn 0.4s ease-out forwards;
         }
         .page.active { display: flex; }
@@ -45,6 +62,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* Растягиваем панель на всю доступную высоту */
         .glass-panel {
             background: var(--panel-bg);
             backdrop-filter: blur(12px);
@@ -53,9 +71,18 @@
             border-radius: 20px;
             padding: 20px;
             width: 100%;
-            max-width: 450px;
+            max-width: 500px;
+            min-height: 85vh; /* Панель занимает почти весь экран */
+            display: flex;
+            flex-direction: column;
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            margin-bottom: 20px;
+        }
+
+        .content-wrapper {
+            flex-grow: 1; /* Растягивает контент */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .btn-neon {
@@ -63,7 +90,7 @@
             color: var(--text-main);
             border: 2px solid var(--neon-purple);
             padding: 15px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 800;
             border-radius: 12px;
             cursor: pointer;
@@ -74,94 +101,95 @@
             width: 100%;
             margin-top: 15px;
         }
-
         .btn-neon:hover, .btn-neon:active {
             box-shadow: 0 0 20px rgba(157, 78, 221, 0.8), inset 0 0 20px rgba(157, 78, 221, 0.5);
             background: rgba(157, 78, 221, 0.1);
-            text-shadow: 0 0 8px #fff;
         }
         
-        .btn-blue {
-            border-color: var(--neon-blue);
-            box-shadow: 0 0 10px rgba(0, 245, 212, 0.2), inset 0 0 10px rgba(0, 245, 212, 0.2);
+        .btn-green {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2), inset 0 0 10px rgba(0, 255, 136, 0.2);
+            color: var(--neon-green);
         }
-        .btn-blue:hover, .btn-blue:active {
-            box-shadow: 0 0 20px rgba(0, 245, 212, 0.8), inset 0 0 20px rgba(0, 245, 212, 0.5);
-            background: rgba(0, 245, 212, 0.1);
-        }
-
-        /* --- ЭКРАН 1 --- */
-        .club-title { font-size: 12px; color: var(--neon-blue); letter-spacing: 4px; text-align: center; text-transform: uppercase;}
-        .club-91 {
-            font-size: 64px; font-weight: 800; text-align: center; line-height: 1;
-            background: linear-gradient(135deg, #fff, var(--neon-purple));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 20px rgba(157, 78, 221, 0.4); margin-bottom: 10px;
-        }
-        .triangle-container {
-            width: 180px; height: 150px; margin: 20px auto;
-            position: relative; display: flex; justify-content: center; align-items: flex-end;
-        }
-        .triangle-text {
-            position: absolute; bottom: 15px; font-size: 24px; font-weight: bold;
-            color: #fff; text-shadow: 0 0 10px var(--neon-purple);
+        .btn-green:active {
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.8), inset 0 0 20px rgba(0, 255, 136, 0.5);
+            background: rgba(0, 255, 136, 0.1);
         }
 
-        /* --- ЭКРАН 2 --- */
+        /* ЭКРАН 2: Круг */
         .chart-box {
             width: 100%; height: 250px; background: rgba(0,0,0,0.5);
             border: 1px solid rgba(0, 245, 212, 0.3); border-radius: 12px;
-            position: relative; margin-bottom: 20px; overflow: hidden;
+            position: relative; margin-bottom: 15px; overflow: hidden;
         }
 
-        .big-circle-container {
-            display: flex; justify-content: center; margin: 20px 0;
-        }
+        .big-circle-container { display: flex; flex-direction: column; align-items: center; margin: 15px 0;}
         .circle-progress {
-            width: 140px; height: 140px; border-radius: 50%;
+            width: 130px; height: 130px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            background: conic-gradient(var(--neon-pink) 0%, var(--neon-pink) 78%, rgba(255,255,255,0.1) 78%, rgba(255,255,255,0.1) 100%);
+            background: conic-gradient(var(--neon-pink) 0%, var(--neon-pink) 84%, rgba(255,255,255,0.1) 84%, rgba(255,255,255,0.1) 100%);
             box-shadow: 0 0 30px rgba(241, 91, 181, 0.4); position: relative;
         }
         .circle-inner {
-            width: 115px; height: 115px; background: var(--bg-space);
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            font-size: 32px; font-weight: 800; color: #fff; text-shadow: 0 0 10px #fff;
+            width: 105px; height: 105px; background: #0b0b12;
+            border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
+        .circle-val { font-size: 28px; font-weight: 800; color: #fff; text-shadow: 0 0 10px #fff; line-height: 1;}
+        .circle-text { font-size: 10px; color: var(--neon-pink); text-transform: uppercase; margin-top: 3px;}
 
-        /* --- ЭКРАН 3 --- */
-        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;}
-        .stat-card {
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 12px; padding: 15px; text-align: center;
+        /* ЭКРАН 3: Сделки (Форма) */
+        .trade-form {
+            display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;
         }
-        .stat-title { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px;}
-        .stat-val { font-size: 22px; font-weight: bold; color: var(--neon-blue);}
-        
-        .small-chart { width: 100%; height: 120px; border: 1px solid var(--border-glass); border-radius: 12px; overflow: hidden; margin-bottom: 15px; position: relative;}
+        .trade-input {
+            background: rgba(0,0,0,0.4); border: 1px solid var(--neon-purple);
+            color: #fff; padding: 12px; border-radius: 8px; font-size: 16px;
+            outline: none; text-align: center; font-weight: bold;
+        }
+        .timeframes {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+        }
+        .tf-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-muted); padding: 8px 0; border-radius: 6px; font-size: 12px;
+            cursor: pointer;
+        }
+        .tf-btn.active { background: var(--neon-purple); color: white; border-color: var(--neon-purple); }
 
         .header-row {
             display: flex; justify-content: space-between; align-items: center;
-            width: 100%; max-width: 450px; margin-bottom: 15px;
+            width: 100%; margin-bottom: 15px;
         }
         .back-btn { background: none; border: none; color: var(--neon-blue); font-size: 14px; cursor: pointer; }
 
+        /* Всплывающее окно подтверждения сделки */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            justify-content: center; align-items: center; z-index: 100;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--panel-bg); border: 2px solid var(--neon-green);
+            padding: 30px; border-radius: 20px; text-align: center; max-width: 300px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+        }
     </style>
 </head>
 <body>
 
     <!-- ЭКРАН 1: ГЛАВНАЯ -->
     <div id="page1" class="page active" style="justify-content: center;">
-        <div class="glass-panel" style="text-align: center;">
-            <div class="club-title">Cosmic Trading</div>
-            <div class="club-91">CLVB 91</div>
-            <p style="color: var(--text-muted); font-size: 13px;">Приветствую в своем проекте</p>
+        <div class="glass-panel" style="min-height: auto; text-align: center; justify-content: center;">
+            <div style="font-size: 12px; color: var(--neon-blue); letter-spacing: 4px;">COSMIC TRADING</div>
+            <div style="font-size: 64px; font-weight: 800; background: linear-gradient(135deg, #fff, var(--neon-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 20px rgba(157, 78, 221, 0.4);">CLVB 91</div>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Приветствую в клубе. Твой AI-помощник.</p>
 
-            <div class="triangle-container">
+            <div style="width: 180px; height: 150px; margin: 20px auto; position: relative;">
                 <svg style="width:100%; height:100%; filter: drop-shadow(0 0 10px var(--neon-purple));" viewBox="0 0 100 100" preserveAspectRatio="none">
                     <polygon points="50,10 90,90 10,90" fill="rgba(157, 78, 221, 0.2)" stroke="var(--neon-purple)" stroke-width="3" />
                 </svg>
-                <div class="triangle-text">91</div>
+                <div style="position: absolute; bottom: 15px; left: 0; right: 0; font-size: 24px; font-weight: bold; color: #fff; text-shadow: 0 0 10px var(--neon-purple);">91</div>
             </div>
 
             <button class="btn-neon" onclick="switchPage('page2')">↓ В будущее</button>
@@ -176,73 +204,93 @@
         </div>
 
         <div class="glass-panel">
-            <!-- Треугольник над графиком -->
-            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; margin-bottom: 5px;">
-                <span style="color: var(--neon-blue);">Цена</span>
-                <span style="color: var(--neon-purple);">Уголок</span>
-                <span style="color: var(--neon-pink);">Прогноз</span>
-            </div>
+            <div class="content-wrapper">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; margin-bottom: 5px;">
+                    <span style="color: var(--neon-blue);">Цена</span>
+                    <span style="color: var(--neon-purple);">Уголок</span>
+                    <span style="color: var(--neon-pink);">Прогноз</span>
+                </div>
 
-            <!-- Реальный график -->
-            <div class="chart-box">
-                <div id="tradingview_main" style="height:100%; width:100%;"></div>
-            </div>
+                <div class="chart-box">
+                    <div id="tradingview_main" style="height:100%; width:100%;"></div>
+                </div>
 
-            <!-- Большой круг -->
-            <div class="big-circle-container">
-                <div class="circle-progress">
-                    <div class="circle-inner">?%</div>
+                <div class="big-circle-container">
+                    <div class="circle-progress">
+                        <div class="circle-inner">
+                            <div class="circle-val">84%</div>
+                            <div class="circle-text">Bullish</div>
+                        </div>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px; text-align: center;">
+                        Вероятность роста на основе AI
+                    </div>
                 </div>
             </div>
-
-            <button class="btn-neon" onclick="switchPage('page3')">К главному</button>
+            <button class="btn-neon" onclick="switchPage('page3')">К главному (Сделки)</button>
         </div>
     </div>
 
-    <!-- ЭКРАН 3: СДЕЛКИ (Правая колонка твоего рисунка) -->
+    <!-- ЭКРАН 3: СДЕЛКИ -->
     <div id="page3" class="page">
         <div class="header-row">
             <button class="back-btn" onclick="switchPage('page2')">← Назад</button>
-            <div style="font-weight: bold; color: var(--neon-blue); font-size: 14px;">Сделки</div>
+            <div style="font-weight: bold; color: var(--neon-green); font-size: 14px;">Терминал Сделок</div>
         </div>
 
         <div class="glass-panel">
-            <!-- Два процента сверху -->
-            <div class="grid-2col">
-                <div class="stat-card">
-                    <div class="stat-title">Риск</div>
-                    <div class="stat-val" style="color: var(--neon-pink);">7%</div>
+            <div class="content-wrapper">
+                <!-- График сверху -->
+                <div class="chart-box" style="height: 150px; margin-bottom: 20px;">
+                    <div id="tradingview_mini1" style="height:100%; width:100%;"></div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-title">Волатильность</div>
-                    <div class="stat-val" style="color: var(--neon-blue);">2%</div>
+
+                <!-- Блок статистики -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 10px; border: 1px solid var(--border-glass); text-align: center;">
+                        <div style="font-size: 10px; color: var(--text-muted);">РИСК</div>
+                        <div style="font-size: 18px; font-weight: bold; color: var(--neon-pink);">7%</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 10px; border: 1px solid var(--border-glass); text-align: center;">
+                        <div style="font-size: 10px; color: var(--text-muted);">ВОЛАТИЛЬНОСТЬ</div>
+                        <div style="font-size: 18px; font-weight: bold; color: var(--neon-blue);">2%</div>
+                    </div>
+                </div>
+
+                <!-- Форма сделки -->
+                <div class="trade-form">
+                    <div style="font-size: 11px; color: var(--text-muted);">ТАЙМФРЕЙМ</div>
+                    <div class="timeframes">
+                        <button class="tf-btn active">1м</button>
+                        <button class="tf-btn">5м</button>
+                        <button class="tf-btn">15м</button>
+                        <button class="tf-btn">1ч</button>
+                    </div>
+
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px;">СУММА СДЕЛКИ (USDT)</div>
+                    <input type="number" class="trade-input" value="10" id="tradeAmount">
+
+                    <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 5px;">
+                        <span>Доступно: 1000 USDT</span>
+                        <span>Плечо: x1</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Маленький график 1 -->
-            <div class="small-chart">
-                <div id="tradingview_mini1" style="height:100%; width:100%;"></div>
+            <!-- Кнопки сделки -->
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn-neon btn-green" style="margin-top: 0;" onclick="openTrade('LONG')">В ЛОНГ (Рост)</button>
+                <button class="btn-neon" style="margin-top: 0; border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: 0 0 10px rgba(241,91,181,0.2);" onclick="openTrade('SHORT')">В ШОРТ (Падение)</button>
             </div>
+        </div>
+    </div>
 
-            <!-- Блоки с текстом -->
-            <div class="grid-2col">
-                <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px; border: 1px solid var(--border-glass);">
-                    <div style="font-size: 10px; color: var(--text-muted);">ВОЛОТИЛЬНОСТЬ</div>
-                    <div style="font-size: 13px; font-weight: bold;">9 выше цели</div>
-                </div>
-                <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px; border: 1px solid var(--border-glass);">
-                    <div style="font-size: 10px; color: var(--text-muted);">ПАТТЕРНЫ</div>
-                    <div style="font-size: 13px; font-weight: bold; color: var(--neon-blue);">Бычий флаг</div>
-                </div>
-            </div>
-
-            <!-- Маленький график 2 -->
-            <div class="small-chart" style="margin-top: 15px;">
-                <div id="tradingview_mini2" style="height:100%; width:100%;"></div>
-            </div>
-
-            <!-- Кнопка внизу -->
-            <button class="btn-neon btn-blue">Быстро перейти к сделке</button>
+    <!-- МОДАЛЬНОЕ ОКНО СДЕЛКИ -->
+    <div id="tradeModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--neon-green); margin-bottom: 10px;">Ордер Открыт! 🚀</h2>
+            <p style="font-size: 14px; margin-bottom: 20px;" id="modalText">Направление: LONG<br>Сумма: 10 USDT</p>
+            <button class="btn-neon" onclick="closeTrade()">Отлично</button>
         </div>
     </div>
 
@@ -251,35 +299,46 @@
         function switchPage(pageId) {
             document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
-            window.scrollTo(0, 0); // Скролл наверх при переходе
+            window.scrollTo(0, 0);
+        }
+
+        // Переключение таймфреймов
+        document.querySelectorAll('.tf-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Открытие окна сделки
+        function openTrade(type) {
+            const amount = document.getElementById('tradeAmount').value || "10";
+            const text = document.getElementById('modalText');
+            if (type === 'LONG') {
+                text.innerHTML = `Направление: <span style="color:var(--neon-green)">LONG (Рост)</span><br>Сумма: ${amount} USDT`;
+            } else {
+                text.innerHTML = `Направление: <span style="color:var(--neon-pink)">SHORT (Падение)</span><br>Сумма: ${amount} USDT`;
+            }
+            document.getElementById('tradeModal').classList.add('active');
+        }
+
+        function closeTrade() {
+            document.getElementById('tradeModal').classList.remove('active');
         }
     </script>
 
     <!-- СКРИПТЫ ГРАФИКОВ TRADINGVIEW -->
     <script src="https://s3.tradingview.com/tv.js"></script>
     <script>
-        // Главный график
         new TradingView.widget({
             "autosize": true, "symbol": "BYBIT:BTCUSDT", "interval": "15",
             "theme": "dark", "style": "1", "locale": "ru",
-            "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true,
-            "container_id": "tradingview_main"
+            "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true, "container_id": "tradingview_main"
         });
-
-        // Маленький график 1 (на 3 экране)
         new TradingView.widget({
             "autosize": true, "symbol": "BYBIT:ETHUSDT", "interval": "60",
             "theme": "dark", "style": "3", "locale": "ru",
-            "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true,
-            "container_id": "tradingview_mini1"
-        });
-
-        // Маленький график 2 (на 3 экране)
-        new TradingView.widget({
-            "autosize": true, "symbol": "BYBIT:SOLUSDT", "interval": "60",
-            "theme": "dark", "style": "3", "locale": "ru",
-            "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true,
-            "container_id": "tradingview_mini2"
+            "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true, "container_id": "tradingview_mini1"
         });
     </script>
 </body>
