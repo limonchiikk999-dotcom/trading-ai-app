@@ -9,331 +9,279 @@
 
         :root {
             --bg-space: #05050a;
-            --panel-bg: rgba(15, 15, 25, 0.85);
+            --panel-bg: rgba(15, 15, 25, 0.95);
             --neon-purple: #9d4edd;
             --neon-blue: #00f5d4;
             --neon-pink: #f15bb5;
             --neon-green: #00ff88;
             --text-main: #ffffff;
             --text-muted: #8e8ea0;
-            --border-glass: rgba(157, 78, 221, 0.3);
+            --border-glass: rgba(157, 78, 221, 0.4);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; user-select: none; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; }
 
         body {
             background-color: var(--bg-space);
             color: var(--text-main);
-            overflow: hidden; /* Убираем общий скролл, скроллить будем внутри блоков */
+            overflow-x: hidden;
             background-image: 
                 radial-gradient(1px 1px at 20px 30px, #fff, rgba(0,0,0,0)),
                 radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
-                radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.1), transparent 30%);
-            background-repeat: repeat;
-            background-size: 200px 200px, 200px 200px, 100% 100%;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+                radial-gradient(1.5px 1.5px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.15), transparent 30%);
+            background-size: 200px 200px, 200px 200px, 200px 200px, 100% 100%;
+            min-height: 100vh;
         }
 
-        /* Главный контейнер */
-        .app-container {
-            width: 100%;
-            max-width: 480px; /* Ширина для телефона */
-            height: 100vh;
-            max-height: 900px; /* Для компа */
+        /* Каждая страница - отдельный экран */
+        .page {
+            display: none; /* Скрыты по умолчанию */
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            animation: slideIn 0.4s ease-out forwards;
+        }
+        .page.active { display: flex; } /* Показывается только активная */
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .glass-panel {
             background: var(--panel-bg);
-            backdrop-filter: blur(20px);
+            backdrop-filter: blur(15px);
             border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            max-width: 450px;
+            min-height: 85vh;
             display: flex;
             flex-direction: column;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
             position: relative;
-            overflow: hidden;
         }
 
-        /* Верхняя панель (Вкладки) */
-        .top-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px; border-bottom: 1px solid var(--border-glass);
+        /* Кнопки перехода */
+        .btn-nav {
+            background: transparent;
+            color: var(--text-main);
+            border: 2px solid var(--neon-purple);
+            padding: 15px;
+            font-size: 15px;
+            font-weight: 800;
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 0 10px rgba(157, 78, 221, 0.2);
+            text-align: center;
         }
-        .tabs { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
-        .tab { font-size: 12px; color: var(--text-muted); padding: 5px 10px; cursor: pointer; border-radius: 8px; white-space: nowrap; }
-        .tab.active { background: rgba(157, 78, 221, 0.2); color: var(--neon-blue); border: 1px solid var(--neon-purple); }
+        .btn-nav:active { box-shadow: 0 0 20px rgba(157, 78, 221, 0.8); background: rgba(157, 78, 221, 0.2); }
+        .btn-green { border-color: var(--neon-green); color: var(--neon-green); }
+        .btn-pink { border-color: var(--neon-pink); color: var(--neon-pink); }
 
-        /* Скролл-зона */
-        .scroll-area { flex-grow: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; }
+        /* Кнопка "Назад" */
+        .back-btn { background: none; border: none; color: var(--neon-blue); font-size: 14px; cursor: pointer; align-self: flex-start; margin-bottom: 15px; }
 
-        /* Список активов */
-        .asset-list { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 5px; scrollbar-width: none; }
-        .asset-card {
-            min-width: 120px; background: rgba(0,0,0,0.4); border: 1px solid var(--border-glass);
-            border-radius: 12px; padding: 10px; cursor: pointer; transition: 0.2s;
-        }
-        .asset-card.active { border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 245, 212, 0.2); }
-        .asset-name { font-size: 12px; font-weight: bold; }
-        .asset-price { font-size: 14px; font-weight: 800; margin: 5px 0; }
-        .asset-change { font-size: 10px; }
+        /* ЭКРАН 1 */
+        .club-title { font-size: 12px; color: var(--neon-blue); letter-spacing: 4px; text-align: center; margin-top: 20px; }
+        .club-91 { font-size: 72px; font-weight: 800; text-align: center; line-height: 1; background: linear-gradient(135deg, #fff, var(--neon-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
+        .triangle-container { width: 180px; height: 150px; margin: 20px auto; position: relative; display: flex; justify-content: center; align-items: flex-end; }
+        .triangle-text { position: absolute; bottom: 15px; font-size: 24px; font-weight: bold; color: #fff; text-shadow: 0 0 10px var(--neon-purple); }
+
+        /* ЭКРАН 2 (График и AI) */
+        .chart-box { width: 100%; height: 250px; background: rgba(0,0,0,0.5); border: 1px solid rgba(0, 245, 212, 0.3); border-radius: 12px; position: relative; margin-bottom: 15px; overflow: hidden; }
+        .circle-progress { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--neon-pink) 0%, var(--neon-pink) 84%, rgba(255,255,255,0.1) 84%, rgba(255,255,255,0.1) 100%); box-shadow: 0 0 25px rgba(241, 91, 181, 0.3); margin-bottom: 10px;}
+        .circle-inner { width: 95px; height: 95px; background: #0b0b12; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .circle-val { font-size: 24px; font-weight: 800; color: #fff; line-height: 1; }
+        .circle-text { font-size: 10px; color: var(--neon-pink); text-transform: uppercase; }
+
+        /* ЭКРАН 3 (Список активов) */
+        .asset-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex-grow: 1; margin-bottom: 15px; }
+        .asset-item { display: flex; justify-content: space-between; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 12px; border-left: 3px solid var(--neon-purple); cursor: pointer; }
+        .asset-item.active { background: rgba(157, 78, 221, 0.15); border-left-color: var(--neon-blue); }
+        .asset-name { font-weight: bold; font-size: 14px; }
+        .asset-desc { font-size: 11px; color: var(--text-muted); }
+        .asset-price { text-align: right; font-weight: bold; font-size: 14px; }
+        .asset-change { font-size: 11px; }
         .up { color: var(--neon-green); }
         .down { color: var(--neon-pink); }
 
-        /* Графики */
-        .chart-container {
-            width: 100%; height: 300px; background: rgba(0,0,0,0.5);
-            border: 1px solid var(--border-glass); border-radius: 16px;
-            position: relative; overflow: hidden;
-        }
-        /* Метка сделки на графике (Pocket Option Style) */
-        .trade-marker {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 12px; height: 12px; border-radius: 50%; z-index: 10;
-            box-shadow: 0 0 15px 5px currentColor; display: none;
-            animation: pulse 1.5s infinite;
-        }
-        @keyframes pulse {
-            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-            50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0.7; }
-            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-        }
-
-        /* Круглый индикатор */
-        .circle-stats { display: flex; justify-content: space-around; align-items: center; margin: 10px 0; }
-        .circle-progress {
-            width: 100px; height: 100px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            background: conic-gradient(var(--neon-pink) 0%, var(--neon-pink) 84%, rgba(255,255,255,0.05) 84%, rgba(255,255,255,0.05) 100%);
-            box-shadow: 0 0 20px rgba(241, 91, 181, 0.2);
-        }
-        .circle-inner {
-            width: 80px; height: 80px; background: #0b0b12; border-radius: 50%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-        .circle-val { font-size: 20px; font-weight: 800; }
-        .circle-text { font-size: 9px; color: var(--neon-pink); text-transform: uppercase; }
-
-        /* Новости */
-        .news-feed { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 10px; }
-        .news-title { font-size: 12px; font-weight: bold; color: var(--neon-purple); margin-bottom: 8px; }
-        .news-item { font-size: 11px; color: #ccc; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px; }
-
-        /* Панель сделки (Нижняя) */
-        .trade-panel {
-            background: rgba(10, 10, 15, 0.95); border-top: 1px solid var(--border-glass);
-            padding: 15px; display: flex; flex-direction: column; gap: 10px;
-        }
-        .input-row { display: flex; gap: 10px; }
-        .trade-input {
-            flex-grow: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--neon-purple);
-            color: #fff; padding: 10px; border-radius: 8px; font-size: 16px; text-align: center; font-weight: bold; outline: none;
-        }
-        .timeframes { display: flex; gap: 5px; justify-content: space-between; }
-        .tf-btn { flex-grow: 1; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); padding: 5px 0; border-radius: 6px; font-size: 11px; cursor: pointer; }
-        .tf-btn.active { background: var(--neon-purple); color: #fff; border-color: var(--neon-purple); }
-
-        .action-btns { display: flex; gap: 10px; }
-        .btn-trade {
-            flex-grow: 1; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 14px;
-            text-transform: uppercase; cursor: pointer; text-align: center; transition: 0.2s;
-        }
-        .btn-long { background: rgba(0, 255, 136, 0.1); border: 1px solid var(--neon-green); color: var(--neon-green); }
-        .btn-long:active { background: rgba(0, 255, 136, 0.3); }
-        .btn-short { background: rgba(241, 91, 181, 0.1); border: 1px solid var(--neon-pink); color: var(--neon-pink); }
-        .btn-short:active { background: rgba(241, 91, 181, 0.3); }
-
-        /* Навигация (Иконки) */
-        .nav-bar {
-            display: flex; justify-content: space-around; padding: 10px 0;
-            border-top: 1px solid rgba(255,255,255,0.1);
-        }
-        .nav-icon { font-size: 20px; color: var(--text-muted); cursor: pointer; }
-        .nav-icon.active { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); }
-
+        /* ЭКРАН 4 (Сделка) */
+        .trade-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 15px; }
+        .trade-tab { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); padding: 8px 0; border-radius: 6px; font-size: 11px; cursor: pointer; text-align: center;}
+        .trade-tab.active { background: var(--neon-purple); color: white; border-color: var(--neon-purple); }
+        .trade-input { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--neon-purple); color: #fff; padding: 15px; border-radius: 10px; font-size: 20px; text-align: center; font-weight: bold; outline: none; margin-bottom: 15px; }
+        
+        /* Модальное окно */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 100; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--panel-bg); border: 2px solid var(--neon-green); padding: 30px; border-radius: 20px; text-align: center; width: 80%; max-width: 300px; box-shadow: 0 0 30px rgba(0, 255, 136, 0.4); }
     </style>
 </head>
 <body>
 
-<div class="app-container">
-    
-    <!-- Верхняя панель -->
-    <div class="top-bar">
-        <div class="tabs">
-            <div class="tab active">Крипта</div>
-            <div class="tab">Акции</div>
-            <div class="tab">Форекс</div>
+    <!-- ЭКРАН 1: ГЛАВНАЯ -->
+    <div id="page1" class="page active" style="justify-content: center;">
+        <div class="glass-panel" style="justify-content: center; text-align: center;">
+            <div class="club-title">COSMIC TRADING</div>
+            <div class="club-91">CLVB 91</div>
+            <div class="triangle-container">
+                <svg style="width:100%; height:100%; filter: drop-shadow(0 0 10px var(--neon-purple));" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <polygon points="50,10 90,90 10,90" fill="rgba(157, 78, 221, 0.2)" stroke="var(--neon-purple)" stroke-width="3" />
+                </svg>
+                <div class="triangle-text">91</div>
+            </div>
+            <button class="btn-nav" onclick="goTo('page2')">Перейти к AI Анализу</button>
         </div>
-        <div style="font-weight: 800; color: var(--neon-purple); font-size: 16px;">CLVB 91</div>
     </div>
 
-    <!-- Скроллируемая зона -->
-    <div class="scroll-area" id="scrollArea">
-        
-        <!-- Список активов -->
-        <div class="asset-list">
-            <div class="asset-card active" onclick="selectAsset(this, 'BTCUSDT')">
-                <div class="asset-name">BTC/USDT</div>
-                <div class="asset-price">50 943</div>
-                <div class="asset-change down">-4.08%</div>
+    <!-- ЭКРАН 2: AI-РАЗБОР -->
+    <div id="page2" class="page">
+        <div class="glass-panel">
+            <button class="back-btn" onclick="goTo('page1')">← На главную</button>
+            <div style="font-weight: bold; color: var(--neon-purple); font-size: 14px; text-align: center; margin-bottom: 10px;">AI-Разбор графика</div>
+            
+            <div class="chart-box">
+                <div id="tv_main" style="height:100%; width:100%;"></div>
             </div>
-            <div class="asset-card" onclick="selectAsset(this, 'ETHUSDT')">
-                <div class="asset-name">ETH/USDT</div>
-                <div class="asset-price">1 551</div>
-                <div class="asset-change down">-8.72%</div>
+            
+            <div style="display: flex; flex-direction: column; align-items: center; margin: 15px 0;">
+                <div class="circle-progress">
+                    <div class="circle-inner">
+                        <div class="circle-val">84%</div>
+                        <div class="circle-text">Bullish</div>
+                    </div>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">Вероятность роста</div>
             </div>
-            <div class="asset-card" onclick="selectAsset(this, 'SOLUSDT')">
-                <div class="asset-name">SOL/USDT</div>
-                <div class="asset-price">64.27</div>
-                <div class="asset-change up">+3.76%</div>
-            </div>
-        </div>
 
-        <!-- График с меткой -->
-        <div class="chart-container">
-            <div id="tv_chart" style="height:100%; width:100%;"></div>
-            <!-- Сюда будет ставиться метка при сделке -->
-            <div id="marker" class="trade-marker"></div>
+            <button class="btn-nav" onclick="goTo('page3')" style="margin-top: auto;">Выбрать актив (Рынок)</button>
         </div>
+    </div>
 
-        <!-- Круглый индикатор -->
-        <div class="circle-stats">
-            <div>
-                <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Волатильность</div>
-                <div style="font-size: 16px; font-weight: bold; color: var(--neon-blue);">2.4%</div>
-            </div>
-            <div class="circle-progress">
-                <div class="circle-inner">
-                    <div class="circle-val">84%</div>
-                    <div class="circle-text">AI Bull</div>
+    <!-- ЭКРАН 3: ОБЗОР РЫНКА -->
+    <div id="page3" class="page">
+        <div class="glass-panel">
+            <button class="back-btn" onclick="goTo('page2')">← Назад</button>
+            <div style="font-weight: bold; color: var(--neon-blue); font-size: 14px; text-align: center; margin-bottom: 15px;">Список активов</div>
+
+            <div class="asset-list">
+                <div class="asset-item active" onclick="selectAsset(this, 'BTCUSDT')">
+                    <div><div class="asset-name">BTC/USDT</div><div class="asset-desc">Bitcoin</div></div>
+                    <div style="text-align:right;"><div class="asset-price">50 943</div><div class="asset-change down">-4.08%</div></div>
+                </div>
+                <div class="asset-item" onclick="selectAsset(this, 'ETHUSDT')">
+                    <div><div class="asset-name">ETH/USDT</div><div class="asset-desc">Ethereum</div></div>
+                    <div style="text-align:right;"><div class="asset-price">1 551</div><div class="asset-change down">-8.72%</div></div>
+                </div>
+                <div class="asset-item" onclick="selectAsset(this, 'SOLUSDT')">
+                    <div><div class="asset-name">SOL/USDT</div><div class="asset-desc">Solana</div></div>
+                    <div style="text-align:right;"><div class="asset-price">64.27</div><div class="asset-change up">+3.76%</div></div>
                 </div>
             </div>
-            <div style="text-align: right;">
-                <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Риск</div>
-                <div style="font-size: 16px; font-weight: bold; color: var(--neon-pink);">7%</div>
+
+            <button class="btn-nav btn-green" onclick="goTo('page4')">Перейти к сделке</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 4: ТЕРМИНАЛ СДЕЛКИ -->
+    <div id="page4" class="page">
+        <div class="glass-panel">
+            <button class="back-btn" onclick="goTo('page3')">← К списку</button>
+            <div style="font-weight: bold; color: var(--neon-green); font-size: 14px; text-align: center; margin-bottom: 15px;">Терминал</div>
+
+            <div class="chart-box" style="height: 180px;">
+                <div id="tv_mini" style="height:100%; width:100%;"></div>
             </div>
-        </div>
 
-        <!-- Новости -->
-        <div class="news-feed">
-            <div class="news-title">Последние события</div>
-            <div class="news-item">19:30 · Биткоин упал к $50 000 после заседания ФРС</div>
-            <div class="news-item">18:45 · Ethereum обновил локальный минимум</div>
-            <div class="news-item">17:20 · Объемы торгов на Bybit выросли на 15%</div>
-        </div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;">ТАЙМФРЕЙМ</div>
+            <div class="trade-tabs">
+                <div class="trade-tab active">1м</div><div class="trade-tab">5м</div><div class="trade-tab">15м</div><div class="trade-tab">1ч</div>
+            </div>
 
-    </div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;">СУММА (USDT)</div>
+            <input type="number" class="trade-input" value="10">
 
-    <!-- Нижняя панель (Сделки) -->
-    <div class="trade-panel">
-        <div class="timeframes">
-            <button class="tf-btn active">1м</button>
-            <button class="tf-btn">5м</button>
-            <button class="tf-btn">15м</button>
-            <button class="tf-btn">1ч</button>
-        </div>
-        
-        <div class="input-row">
-            <input type="number" class="trade-input" id="tradeAmount" value="10" placeholder="Сумма">
-            <div style="display: flex; align-items: center; font-size: 12px; color: var(--text-muted);">USDT</div>
-        </div>
-
-        <div class="action-btns">
-            <button class="btn-trade btn-long" onclick="executeTrade('LONG')">LONG</button>
-            <button class="btn-trade btn-short" onclick="executeTrade('SHORT')">SHORT</button>
+            <div style="display: flex; gap: 10px; margin-top: auto;">
+                <button class="btn-nav btn-green" onclick="openTrade('LONG')" style="margin-top:0;">LONG (Вверх)</button>
+                <button class="btn-nav btn-pink" onclick="openTrade('SHORT')" style="margin-top:0;">SHORT (Вниз)</button>
+            </div>
+            
+            <button class="back-btn" onclick="goTo('page1')" style="margin-top: 15px; align-self: center;">Завершить</button>
         </div>
     </div>
 
-    <!-- Нижнее меню навигации (Визуально) -->
-    <div class="nav-bar">
-        <div class="nav-icon active">🏠</div>
-        <div class="nav-icon">📊</div>
-        <div class="nav-icon">⚡</div>
-        <div class="nav-icon">👤</div>
+    <!-- МОДАЛЬНОЕ ОКНО (ПОДТВЕРЖДЕНИЕ) -->
+    <div id="tradeModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--neon-green); margin-bottom: 10px;">Ордер Открыт! 🚀</h2>
+            <p style="font-size: 14px; margin-bottom: 20px;" id="modalText">Направление: LONG<br>Сумма: 10 USDT</p>
+            <button class="btn-nav" onclick="closeTrade()" style="margin-top:0;">Вернуться</button>
+        </div>
     </div>
 
-</div>
-
-<script src="https://s3.tradingview.com/tv.js"></script>
-<script>
-    // Инициализация графика TradingView
-    let tvWidget = new TradingView.widget({
-        "autosize": true,
-        "symbol": "BYBIT:BTCUSDT",
-        "interval": "1", // 1 минута
-        "theme": "dark",
-        "style": "1",
-        "locale": "ru",
-        "toolbar_bg": "#05050a",
-        "hide_top_toolbar": true,
-        "hide_legend": true,
-        "save_image": false,
-        "container_id": "tv_chart",
-        "backgroundColor": "rgba(0,0,0,0)"
-    });
-
-    // Функция выбора актива
-    function selectAsset(element, symbol) {
-        // Убираем активный класс у всех
-        document.querySelectorAll('.asset-card').forEach(el => el.classList.remove('active'));
-        element.classList.add('active');
-        
-        // Перерисовываем график под выбранную монету
-        document.getElementById('tv_chart').innerHTML = ''; // Очищаем старый
-        tvWidget = new TradingView.widget({
-            "autosize": true,
-            "symbol": "BYBIT:" + symbol,
-            "interval": "1",
-            "theme": "dark",
-            "style": "1",
-            "locale": "ru",
-            "toolbar_bg": "#05050a",
-            "hide_top_toolbar": true,
-            "hide_legend": true,
-            "container_id": "tv_chart"
-        });
-    }
-
-    // Логика сделки и метки на графике
-    function executeTrade(type) {
-        const marker = document.getElementById('marker');
-        const chartContainer = document.querySelector('.chart-container');
-        
-        // Настройка цвета и позиции (визуально по центру графика)
-        if (type === 'LONG') {
-            marker.style.color = 'var(--neon-green)';
-            marker.style.backgroundColor = 'var(--neon-green)';
-        } else {
-            marker.style.color = 'var(--neon-pink)';
-            marker.style.backgroundColor = 'var(--neon-pink)';
+    <script>
+        // Логика переключения страниц (по кнопкам)
+        function goTo(pageId) {
+            // Скрываем все страницы
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            // Показываем нужную
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0); // Скроллим наверх
         }
 
-        // Рандомное позиционирование, чтобы метка "прыгала" как при реальной сделке
-        const randomX = Math.floor(Math.random() * 60) + 20; // 20% - 80%
-        const randomY = Math.floor(Math.random() * 40) + 30; // 30% - 70%
-        
-        marker.style.left = randomX + '%';
-        marker.style.top = randomY + '%';
-        marker.style.display = 'block';
-
-        // Вибрация (если поддерживается)
-        if (navigator.vibrate) navigator.vibrate(50);
-
-        // Показываем сообщение об успехе
-        setTimeout(() => {
-            alert(`Ордер ${type} открыт!\nСумма: ${document.getElementById('tradeAmount').value} USDT`);
-        }, 100);
-
-        // Скрываем метку через 5 секунд (чтобы не мешала)
-        setTimeout(() => {
-            marker.style.display = 'none';
-        }, 5000);
-    }
-
-    // Переключение таймфреймов
-    document.querySelectorAll('.tf-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
+        // Переключение таймфреймов
+        document.querySelectorAll('.trade-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.trade-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
         });
-    });
-</script>
+
+        // Выбор актива
+        function selectAsset(element, symbol) {
+            document.querySelectorAll('.asset-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            
+            // Меняем график на выбранный
+            document.getElementById('tv_mini').innerHTML = '';
+            new TradingView.widget({
+                "autosize": true, "symbol": "BYBIT:" + symbol, "interval": "1",
+                "theme": "dark", "style": "1", "locale": "ru",
+                "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true,
+                "container_id": "tv_mini"
+            });
+        }
+
+        // Открытие сделки
+        function openTrade(type) {
+            const text = document.getElementById('modalText');
+            if(type === 'LONG') {
+                text.innerHTML = `Направление: <span style="color:var(--neon-green)">LONG (Вверх)</span><br>Сумма: 10 USDT`;
+            } else {
+                text.innerHTML = `Направление: <span style="color:var(--neon-pink)">SHORT (Вниз)</span><br>Сумма: 10 USDT`;
+            }
+            document.getElementById('tradeModal').classList.add('active');
+        }
+        
+        function closeTrade() {
+            document.getElementById('tradeModal').classList.remove('active');
+        }
+    </script>
+
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+        // Главный график на 2 экране
+        new TradingView.widget({ "autosize": true, "symbol": "BYBIT:BTCUSDT", "interval": "15", "theme": "dark", "style": "1", "locale": "ru", "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true, "container_id": "tv_main" });
+        // Мини-график на 4 экране
+        new TradingView.widget({ "autosize": true, "symbol": "BYBIT:BTCUSDT", "interval": "1", "theme": "dark", "style": "1", "locale": "ru", "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true, "container_id": "tv_mini" });
+    </script>
 </body>
-</html>
+        </html>
