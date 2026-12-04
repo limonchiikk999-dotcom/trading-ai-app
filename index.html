@@ -2,286 +2,687 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CLVB 91 | Cosmic Terminal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CLUB 91 | Cosmic Terminal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- TradingView Lightweight Charts -->
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <!-- Шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
-
         :root {
-            --bg-space: #05050a;
-            --panel-bg: rgba(15, 15, 25, 0.95);
-            --neon-purple: #9d4edd;
-            --neon-blue: #00f5d4;
-            --neon-pink: #f15bb5;
-            --neon-green: #00ff88;
+            --bg-color: #030308;
+            --panel-bg: rgba(15, 18, 30, 0.65);
+            --border-color: rgba(139, 92, 246, 0.25);
+            --neon-purple: #8B5CF6;
+            --neon-blue: #06B6D4;
+            --neon-green: #10B981;
+            --neon-pink: #F43F5E;
             --text-main: #ffffff;
-            --text-muted: #8e8ea0;
-            --border-glass: rgba(157, 78, 221, 0.4);
+            --text-muted: #94a3b8;
         }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; }
 
         body {
-            background-color: var(--bg-space);
+            background-color: var(--bg-color);
             color: var(--text-main);
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(1px 1px at 20px 30px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 90px 40px, #fff, rgba(0,0,0,0)),
-                radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.15), transparent 30%);
-            background-size: 200px 200px, 200px 200px, 200px 200px, 100% 100%;
-            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Убираем скролл body, скроллим контент */
+            height: 100vh;
         }
 
-        /* Каждая страница - отдельный экран */
-        .page {
-            display: none; /* Скрыты по умолчанию */
-            min-height: 100vh;
-            padding: 20px;
-            flex-direction: column;
-            align-items: center;
-            animation: slideIn 0.4s ease-out forwards;
-        }
-        .page.active { display: flex; } /* Показывается только активная */
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(20px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
+        /* Космический фон (Canvas) */
+        #stars-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 
+        /* Матовое стекло */
         .glass-panel {
             background: var(--panel-bg);
-            backdrop-filter: blur(15px);
-            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
             border-radius: 20px;
-            padding: 20px;
-            width: 100%;
-            max-width: 450px;
-            min-height: 85vh;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-            position: relative;
         }
 
-        /* Кнопки перехода */
-        .btn-nav {
-            background: transparent;
-            color: var(--text-main);
-            border: 2px solid var(--neon-purple);
-            padding: 15px;
-            font-size: 15px;
-            font-weight: 800;
-            border-radius: 12px;
-            cursor: pointer;
-            text-transform: uppercase;
-            transition: all 0.3s ease;
-            width: 100%;
-            margin-top: 15px;
-            box-shadow: 0 0 10px rgba(157, 78, 221, 0.2);
-            text-align: center;
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        /* Анимации */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3), inset 0 0 10px rgba(139, 92, 246, 0.2); transform: scale(1); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6), inset 0 0 20px rgba(139, 92, 246, 0.4); transform: scale(1.02); }
         }
-        .btn-nav:active { box-shadow: 0 0 20px rgba(157, 78, 221, 0.8); background: rgba(157, 78, 221, 0.2); }
-        .btn-green { border-color: var(--neon-green); color: var(--neon-green); }
-        .btn-pink { border-color: var(--neon-pink); color: var(--neon-pink); }
-
-        /* Кнопка "Назад" */
-        .back-btn { background: none; border: none; color: var(--neon-blue); font-size: 14px; cursor: pointer; align-self: flex-start; margin-bottom: 15px; }
-
-        /* ЭКРАН 1 */
-        .club-title { font-size: 12px; color: var(--neon-blue); letter-spacing: 4px; text-align: center; margin-top: 20px; }
-        .club-91 { font-size: 72px; font-weight: 800; text-align: center; line-height: 1; background: linear-gradient(135deg, #fff, var(--neon-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; }
-        .triangle-container { width: 180px; height: 150px; margin: 20px auto; position: relative; display: flex; justify-content: center; align-items: flex-end; }
-        .triangle-text { position: absolute; bottom: 15px; font-size: 24px; font-weight: bold; color: #fff; text-shadow: 0 0 10px var(--neon-purple); }
-
-        /* ЭКРАН 2 (График и AI) */
-        .chart-box { width: 100%; height: 250px; background: rgba(0,0,0,0.5); border: 1px solid rgba(0, 245, 212, 0.3); border-radius: 12px; position: relative; margin-bottom: 15px; overflow: hidden; }
-        .circle-progress { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--neon-pink) 0%, var(--neon-pink) 84%, rgba(255,255,255,0.1) 84%, rgba(255,255,255,0.1) 100%); box-shadow: 0 0 25px rgba(241, 91, 181, 0.3); margin-bottom: 10px;}
-        .circle-inner { width: 95px; height: 95px; background: #0b0b12; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .circle-val { font-size: 24px; font-weight: 800; color: #fff; line-height: 1; }
-        .circle-text { font-size: 10px; color: var(--neon-pink); text-transform: uppercase; }
-
-        /* ЭКРАН 3 (Список активов) */
-        .asset-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex-grow: 1; margin-bottom: 15px; }
-        .asset-item { display: flex; justify-content: space-between; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 12px; border-left: 3px solid var(--neon-purple); cursor: pointer; }
-        .asset-item.active { background: rgba(157, 78, 221, 0.15); border-left-color: var(--neon-blue); }
-        .asset-name { font-weight: bold; font-size: 14px; }
-        .asset-desc { font-size: 11px; color: var(--text-muted); }
-        .asset-price { text-align: right; font-weight: bold; font-size: 14px; }
-        .asset-change { font-size: 11px; }
-        .up { color: var(--neon-green); }
-        .down { color: var(--neon-pink); }
-
-        /* ЭКРАН 4 (Сделка) */
-        .trade-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 15px; }
-        .trade-tab { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); padding: 8px 0; border-radius: 6px; font-size: 11px; cursor: pointer; text-align: center;}
-        .trade-tab.active { background: var(--neon-purple); color: white; border-color: var(--neon-purple); }
-        .trade-input { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--neon-purple); color: #fff; padding: 15px; border-radius: 10px; font-size: 20px; text-align: center; font-weight: bold; outline: none; margin-bottom: 15px; }
+        .core-91 { animation: pulse-glow 3s infinite; }
         
-        /* Модальное окно */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 100; }
-        .modal.active { display: flex; }
-        .modal-content { background: var(--panel-bg); border: 2px solid var(--neon-green); padding: 30px; border-radius: 20px; text-align: center; width: 80%; max-width: 300px; box-shadow: 0 0 30px rgba(0, 255, 136, 0.4); }
+        .tab-content { display: none; height: calc(100vh - 80px); overflow-y: auto; padding-bottom: 20px; }
+        .tab-content.active { display: block; }
+
+        /* Нижняя навигация */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 70px;
+            background: rgba(10, 10, 15, 0.9); backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 100; padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 10px; gap: 4px; cursor: pointer; transition: 0.3s; }
+        .nav-item.active { color: var(--neon-purple); }
+
+        /* Кнопки */
+        .btn-neon {
+            background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2));
+            border: 1px solid var(--neon-purple);
+            color: white; font-family: 'Orbitron', sans-serif; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px;
+            transition: 0.3s; text-align: center;
+        }
+        .btn-neon:active { background: linear-gradient(135deg, rgba(139,92,246,0.5), rgba(6,182,212,0.5)); box-shadow: 0 0 15px var(--neon-purple); }
+
+        /* Статусы */
+        .status-long { background: rgba(16, 185, 129, 0.1); color: var(--neon-green); border: 1px solid var(--neon-green); box-shadow: 0 0 15px rgba(16,185,129,0.3); }
+        .status-short { background: rgba(244, 63, 94, 0.1); color: var(--neon-pink); border: 1px solid var(--neon-pink); box-shadow: 0 0 15px rgba(244,63,94,0.3); }
+        .status-wait { background: rgba(234, 179, 8, 0.1); color: #eab308; border: 1px solid #eab308; box-shadow: 0 0 15px rgba(234,179,8,0.3); }
+
+        .progress-bar { transition: width 0.5s ease-in-out; }
+
+        /* Скрытие некоторых элементов на десктопе для мобильного вида */
+        .app-container { max-width: 480px; margin: 0 auto; position: relative; height: 100vh; background: #030308; box-shadow: 0 0 50px rgba(0,0,0,0.8); }
+        @media (min-width: 481px) {
+            .app-container { border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
+        }
     </style>
 </head>
 <body>
 
-    <!-- ЭКРАН 1: ГЛАВНАЯ -->
-    <div id="page1" class="page active" style="justify-content: center;">
-        <div class="glass-panel" style="justify-content: center; text-align: center;">
-            <div class="club-title">COSMIC TRADING</div>
-            <div class="club-91">CLVB 91</div>
-            <div class="triangle-container">
-                <svg style="width:100%; height:100%; filter: drop-shadow(0 0 10px var(--neon-purple));" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <polygon points="50,10 90,90 10,90" fill="rgba(157, 78, 221, 0.2)" stroke="var(--neon-purple)" stroke-width="3" />
-                </svg>
-                <div class="triangle-text">91</div>
-            </div>
-            <button class="btn-nav" onclick="goTo('page2')">Перейти к AI Анализу</button>
-        </div>
-    </div>
+    <canvas id="stars-canvas"></canvas>
 
-    <!-- ЭКРАН 2: AI-РАЗБОР -->
-    <div id="page2" class="page">
-        <div class="glass-panel">
-            <button class="back-btn" onclick="goTo('page1')">← На главную</button>
-            <div style="font-weight: bold; color: var(--neon-purple); font-size: 14px; text-align: center; margin-bottom: 10px;">AI-Разбор графика</div>
-            
-            <div class="chart-box">
-                <div id="tv_main" style="height:100%; width:100%;"></div>
-            </div>
-            
-            <div style="display: flex; flex-direction: column; align-items: center; margin: 15px 0;">
-                <div class="circle-progress">
-                    <div class="circle-inner">
-                        <div class="circle-val">84%</div>
-                        <div class="circle-text">Bullish</div>
+    <div class="app-container">
+        <!-- ================= ГЛАВНАЯ ================= -->
+        <div id="view-home" class="tab-content active p-5">
+            <!-- Приветствие -->
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="font-orbitron text-xl font-bold" id="greeting">Добрый день, Трейдер</h1>
+                    <div class="flex items-center gap-2 mt-1">
+                        <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                        <span class="text-[10px] text-green-500 font-mono">BYBIT API: ONLINE</span>
                     </div>
                 </div>
-                <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">Вероятность роста</div>
+                <div class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center border border-gray-600">
+                    <i data-lucide="user" class="text-gray-400 w-5 h-5"></i>
+                </div>
             </div>
 
-            <button class="btn-nav" onclick="goTo('page3')" style="margin-top: auto;">Выбрать актив (Рынок)</button>
+            <!-- Ядро 91 -->
+            <div class="flex flex-col items-center my-8">
+                <div class="w-48 h-48 rounded-full border border-purple-500/30 flex items-center justify-center relative core-91 cursor-pointer" onclick="refreshAllData()">
+                    <div class="absolute inset-0 rounded-full border-t-2 border-cyan-400 animate-spin" style="animation-duration: 3s;"></div>
+                    <div class="absolute inset-2 rounded-full border-b-2 border-purple-500 animate-spin" style="animation-duration: 4s; animation-direction: reverse;"></div>
+                    <div class="w-36 h-36 rounded-full bg-gradient-to-br from-purple-900/50 to-black flex items-center justify-center shadow-inner">
+                        <span class="font-orbitron text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-purple-400 drop-shadow-[0_0_15px_rgba(139,92,246,0.8)]">91</span>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4 font-mono">Нажми для обновления данных</p>
+            </div>
+
+            <!-- Баланс -->
+            <div class="glass-panel p-4 mb-6 flex justify-between items-center">
+                <div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-widest mb-1">Демо-депозит</div>
+                    <div class="font-mono text-2xl font-bold text-white"><span id="demoBalance">10,000</span> <span class="text-sm text-gray-500">USDT</span></div>
+                </div>
+                <button onclick="editBalance()" class="p-2 bg-gray-800 rounded-lg hover:bg-gray-700 transition">
+                    <i data-lucide="pencil" class="w-4 h-4 text-gray-300"></i>
+                </button>
+            </div>
+
+            <!-- Пульс рынка -->
+            <h2 class="text-xs text-gray-400 mb-3 uppercase tracking-widest">Пульс рынка</h2>
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="glass-panel p-3 cursor-pointer hover:border-purple-500 transition" onclick="goToTerminal('BTCUSDT')">
+                    <div class="flex justify-between text-xs mb-1"><span class="font-bold">BTC</span><span class="text-gray-500">USDT</span></div>
+                    <div class="font-mono text-lg font-bold" id="price-BTCUSDT">--</div>
+                    <div class="font-mono text-[10px] text-green-400" id="change-BTCUSDT">--%</div>
+                </div>
+                <div class="glass-panel p-3 cursor-pointer hover:border-purple-500 transition" onclick="goToTerminal('ETHUSDT')">
+                    <div class="flex justify-between text-xs mb-1"><span class="font-bold">ETH</span><span class="text-gray-500">USDT</span></div>
+                    <div class="font-mono text-lg font-bold" id="price-ETHUSDT">--</div>
+                    <div class="font-mono text-[10px] text-green-400" id="change-ETHUSDT">--%</div>
+                </div>
+                <div class="glass-panel p-3 cursor-pointer hover:border-purple-500 transition" onclick="goToTerminal('SOLUSDT')">
+                    <div class="flex justify-between text-xs mb-1"><span class="font-bold">SOL</span><span class="text-gray-500">USDT</span></div>
+                    <div class="font-mono text-lg font-bold" id="price-SOLUSDT">--</div>
+                    <div class="font-mono text-[10px] text-green-400" id="change-SOLUSDT">--%</div>
+                </div>
+                <div class="glass-panel p-3 cursor-pointer hover:border-purple-500 transition" onclick="goToTerminal('TONUSDT')">
+                    <div class="flex justify-between text-xs mb-1"><span class="font-bold">TON</span><span class="text-gray-500">USDT</span></div>
+                    <div class="font-mono text-lg font-bold" id="price-TONUSDT">--</div>
+                    <div class="font-mono text-[10px] text-green-400" id="change-TONUSDT">--%</div>
+                </div>
+            </div>
+
+            <button class="btn-neon w-full py-4 rounded-xl" onclick="switchTab('terminal')">ЗАПУСТИТЬ AI-АНАЛИЗ РЫНКА</button>
         </div>
-    </div>
 
-    <!-- ЭКРАН 3: ОБЗОР РЫНКА -->
-    <div id="page3" class="page">
-        <div class="glass-panel">
-            <button class="back-btn" onclick="goTo('page2')">← Назад</button>
-            <div style="font-weight: bold; color: var(--neon-blue); font-size: 14px; text-align: center; margin-bottom: 15px;">Список активов</div>
-
-            <div class="asset-list">
-                <div class="asset-item active" onclick="selectAsset(this, 'BTCUSDT')">
-                    <div><div class="asset-name">BTC/USDT</div><div class="asset-desc">Bitcoin</div></div>
-                    <div style="text-align:right;"><div class="asset-price">50 943</div><div class="asset-change down">-4.08%</div></div>
-                </div>
-                <div class="asset-item" onclick="selectAsset(this, 'ETHUSDT')">
-                    <div><div class="asset-name">ETH/USDT</div><div class="asset-desc">Ethereum</div></div>
-                    <div style="text-align:right;"><div class="asset-price">1 551</div><div class="asset-change down">-8.72%</div></div>
-                </div>
-                <div class="asset-item" onclick="selectAsset(this, 'SOLUSDT')">
-                    <div><div class="asset-name">SOL/USDT</div><div class="asset-desc">Solana</div></div>
-                    <div style="text-align:right;"><div class="asset-price">64.27</div><div class="asset-change up">+3.76%</div></div>
+        <!-- ================= ТЕРМИНАЛ ================= -->
+        <div id="view-terminal" class="tab-content p-4">
+            <div class="flex justify-between items-center mb-4">
+                <select id="symbolSelect" class="bg-transparent border border-gray-700 text-white rounded-lg px-2 py-1 text-sm font-mono outline-none" onchange="fetchData()">
+                    <option value="BTCUSDT">BTC/USDT</option>
+                    <option value="ETHUSDT">ETH/USDT</option>
+                    <option value="SOLUSDT">SOL/USDT</option>
+                    <option value="TONUSDT">TON/USDT</option>
+                    <option value="XRPUSDT">XRP/USDT</option>
+                    <option value="DOGEUSDT">DOGE/USDT</option>
+                </select>
+                <div class="flex gap-2 text-xs font-mono bg-gray-900 p-1 rounded-lg" id="tf-container">
+                    <button onclick="setTimeframe('5', this)" class="px-2 py-1 rounded text-gray-400">5m</button>
+                    <button onclick="setTimeframe('15', this)" class="px-2 py-1 rounded bg-purple-600 text-white">15m</button>
+                    <button onclick="setTimeframe('60', this)" class="px-2 py-1 rounded text-gray-400">1h</button>
+                    <button onclick="setTimeframe('240', this)" class="px-2 py-1 rounded text-gray-400">4h</button>
+                    <button onclick="setTimeframe('D', this)" class="px-2 py-1 rounded text-gray-400">1D</button>
                 </div>
             </div>
 
-            <button class="btn-nav btn-green" onclick="goTo('page4')">Перейти к сделке</button>
+            <div class="flex justify-between items-center text-[10px] text-gray-500 mb-2 font-mono">
+                <div>Обновление: <span id="countdown" class="text-cyan-400 font-bold">20</span>с</div>
+                <button onclick="fetchData()" class="text-purple-400 flex items-center gap-1 hover:text-purple-300"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Сейчас</button>
+            </div>
+
+            <!-- График -->
+            <div id="chart" class="w-full h-[250px] border border-gray-800 rounded-xl overflow-hidden mb-4 relative"></div>
+
+            <!-- AI Вердикт -->
+            <div id="aiSignal" class="status-wait text-center py-3 rounded-xl font-orbitron font-bold text-lg mb-3 transition-all">⏳ ОЖИДАНИЕ / ФЛЭТ</div>
+            
+            <div class="mb-4">
+                <div class="flex justify-between text-[10px] text-gray-400 mb-1 font-mono">
+                    <span>Уверенность ИИ</span>
+                    <span id="aiConfidenceText">0%</span>
+                </div>
+                <div class="w-full bg-gray-800 rounded-full h-2">
+                    <div id="aiConfidenceBar" class="bg-gradient-to-r from-purple-500 to-cyan-400 h-2 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mb-4 font-mono text-xs">
+                <div class="bg-gray-900/50 p-2 rounded border border-gray-800">Вход: <span id="entryPrice" class="text-white font-bold float-right">--</span></div>
+                <div class="bg-gray-900/50 p-2 rounded border border-pink-900/50">Stop-Loss: <span id="stopLoss" class="text-pink-500 font-bold float-right">--</span></div>
+                <div class="bg-gray-900/50 p-2 rounded border border-green-900/50">TP1 (1:2): <span id="takeProfit" class="text-green-500 font-bold float-right">--</span></div>
+                <div class="bg-gray-900/50 p-2 rounded border border-green-900/50">TP2 (1:3): <span id="takeProfit2" class="text-green-500 font-bold float-right">--</span></div>
+            </div>
+
+            <div class="bg-gray-900/30 p-3 rounded-xl border border-gray-800 mb-4">
+                <div class="text-[10px] text-purple-400 font-bold mb-1 uppercase">Почему ИИ принял решение:</div>
+                <div id="aiExplanation" class="text-xs text-gray-300 leading-relaxed">Анализ данных...</div>
+            </div>
+
+            <button class="btn-neon w-full py-3 rounded-xl mb-4" onclick="openDemoTrade()">Открыть демо-сделку по сигналу</button>
         </div>
-    </div>
 
-    <!-- ЭКРАН 4: ТЕРМИНАЛ СДЕЛКИ -->
-    <div id="page4" class="page">
-        <div class="glass-panel">
-            <button class="back-btn" onclick="goTo('page3')">← К списку</button>
-            <div style="font-weight: bold; color: var(--neon-green); font-size: 14px; text-align: center; margin-bottom: 15px;">Терминал</div>
-
-            <div class="chart-box" style="height: 180px;">
-                <div id="tv_mini" style="height:100%; width:100%;"></div>
-            </div>
-
-            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;">ТАЙМФРЕЙМ</div>
-            <div class="trade-tabs">
-                <div class="trade-tab active">1м</div><div class="trade-tab">5м</div><div class="trade-tab">15м</div><div class="trade-tab">1ч</div>
-            </div>
-
-            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;">СУММА (USDT)</div>
-            <input type="number" class="trade-input" value="10">
-
-            <div style="display: flex; gap: 10px; margin-top: auto;">
-                <button class="btn-nav btn-green" onclick="openTrade('LONG')" style="margin-top:0;">LONG (Вверх)</button>
-                <button class="btn-nav btn-pink" onclick="openTrade('SHORT')" style="margin-top:0;">SHORT (Вниз)</button>
+        <!-- ================= КАЛЬКУЛЯТОР ================= -->
+        <div id="view-calc" class="tab-content p-5">
+            <h2 class="font-orbitron text-xl mb-6 text-cyan-400">Управление капиталом</h2>
+            
+            <div class="glass-panel p-4 mb-4">
+                <label class="text-xs text-gray-400">Текущий баланс (USDT)</label>
+                <input type="number" id="calcBalance" value="1000" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-xl py-2 outline-none focus:border-cyan-400 transition">
             </div>
             
-            <button class="back-btn" onclick="goTo('page1')" style="margin-top: 15px; align-self: center;">Завершить</button>
+            <div class="glass-panel p-4 mb-4">
+                <label class="text-xs text-gray-400">Риск на сделку (%)</label>
+                <input type="number" id="calcRisk" value="1" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-xl py-2 outline-none focus:border-cyan-400 transition">
+            </div>
+
+            <div class="glass-panel p-4 mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="text-xs text-gray-400">Цена входа и Stop-Loss</label>
+                    <button onclick="fillCalcFromTerminal()" class="text-[10px] bg-purple-900/50 px-2 py-1 rounded text-purple-300">Из терминала</button>
+                </div>
+                <input type="number" id="calcEntry" placeholder="Цена входа" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-2 outline-none mb-2 focus:border-cyan-400 transition">
+                <input type="number" id="calcSL" placeholder="Stop-Loss" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-2 outline-none focus:border-cyan-400 transition">
+            </div>
+
+            <button class="btn-neon w-full py-4 rounded-xl mb-6" onclick="calculatePosition()">РАССЧИТАТЬ ПОЗИЦИЮ</button>
+
+            <div id="calcResult" class="hidden">
+                <div class="glass-panel p-4 mb-3 border-l-4 border-pink-500">
+                    <div class="text-[10px] text-gray-400 uppercase">Максимальный убыток</div>
+                    <div class="font-mono text-2xl font-bold text-pink-500">-<span id="resRiskUsdt">0</span> USDT</div>
+                </div>
+                <div class="glass-panel p-4 mb-3 border-l-4 border-cyan-400">
+                    <div class="text-[10px] text-gray-400 uppercase">Необходимый объем</div>
+                    <div class="font-mono text-2xl font-bold text-cyan-400"><span id="resVolumeUsdt">0</span> USDT</div>
+                </div>
+                <div class="text-center text-xs text-gray-500 font-mono">Количество монет: <span id="resVolumeCoins">0</span></div>
+            </div>
         </div>
-    </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО (ПОДТВЕРЖДЕНИЕ) -->
-    <div id="tradeModal" class="modal">
-        <div class="modal-content">
-            <h2 style="color: var(--neon-green); margin-bottom: 10px;">Ордер Открыт! 🚀</h2>
-            <p style="font-size: 14px; margin-bottom: 20px;" id="modalText">Направление: LONG<br>Сумма: 10 USDT</p>
-            <button class="btn-nav" onclick="closeTrade()" style="margin-top:0;">Вернуться</button>
+        <!-- ================= ЖУРНАЛ ================= -->
+        <div id="view-journal" class="tab-content p-5">
+            <h2 class="font-orbitron text-xl mb-4 text-green-400">Журнал сделок</h2>
+            <div id="journalList" class="space-y-3">
+                <div class="text-center text-gray-500 text-sm mt-10">Журнал пуст. Откройте сделку в Терминале.</div>
+            </div>
         </div>
+
+        <!-- ================= АКАДЕМИЯ ================= -->
+        <div id="view-academy" class="tab-content p-5">
+            <h2 class="font-orbitron text-xl mb-6 text-purple-400">Академия 91</h2>
+            
+            <div class="glass-panel mb-3 overflow-hidden">
+                <div class="p-4 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)">
+                    <h3 class="font-bold text-sm">Как работать с терминалом</h3>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i>
+                </div>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed hidden">
+                    Выбери монету и таймфрейм. Смотри на вердикт ИИ. Если LONG - жми «Открыть демо-сделку». Выставляй SL и TP1 как показано на панели. Всегда рискуй не более 1-2% от депо.
+                </div>
+            </div>
+
+            <div class="glass-panel mb-3 overflow-hidden">
+                <div class="p-4 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)">
+                    <h3 class="font-bold text-sm">Расшифровка индикаторов</h3>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i>
+                </div>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed hidden">
+                    <b>EMA 20 (голубая):</b> Быстрая средняя, показывает краткосрочный тренд.<br>
+                    <b>EMA 50 (фиолетовая):</b> Медленная, показывает глобальный тренд.<br>
+                    <b>RSI:</b> Показывает перекупленность (>70) или перепроданность (<30).<br>
+                    <b>ATR:</b> Волатильность. Помогает ставить стопы.
+                </div>
+            </div>
+
+            <div class="glass-panel mb-3 overflow-hidden">
+                <div class="p-4 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)">
+                    <h3 class="font-bold text-sm">Золотые правила риска</h3>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i>
+                </div>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed hidden">
+                    1. Никогда не входи на всю котлету.<br>
+                    2. Риск/Прибыль должен быть минимум 1:2.<br>
+                    3. Слил стоп - не отбивайся, сделай паузу.<br>
+                    4. Дисциплина важнее эмоций.
+                </div>
+            </div>
+        </div>
+
+        <!-- Нижняя навигация -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home', this)"><i data-lucide="home" class="w-6 h-6"></i><span>Главная</span></div>
+            <div class="nav-item" onclick="switchTab('terminal', this)"><i data-lucide="bar-chart-2" class="w-6 h-6"></i><span>Терминал</span></div>
+            <div class="nav-item" onclick="switchTab('calc', this)"><i data-lucide="calculator" class="w-6 h-6"></i><span>Риск</span        <div class="nav-item" onclick="switchTab('journal', this)"><i data-lucide="list" class="w-6 h-6"></i><span>Журнал</span></div>
+        <div class="nav-item" onclick="switchTab('academy', this)"><i data-lucide="book-open" class="w-6 h-6"></i><span>Академия</span></div>
     </div>
+</div>
 
-    <script>
-        // Логика переключения страниц (по кнопкам)
-        function goTo(pageId) {
-            // Скрываем все страницы
-            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
-            // Показываем нужную
-            document.getElementById(pageId).classList.add('active');
-            window.scrollTo(0, 0); // Скроллим наверх
-        }
+<script>
+    // --- ИНИЦИАЛИЗАЦИЯ ИКОНОК ---
+    lucide.createIcons();
 
-        // Переключение таймфреймов
-        document.querySelectorAll('.trade-tab').forEach(tab => {
-            tab.addEventListener('click', function() {
-                document.querySelectorAll('.trade-tab').forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
+    // --- ЗВЕЗДНЫЙ ФОН ---
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, stars = [];
+
+    function initStars() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        stars = [];
+        for (let i = 0; i < 100; i++) {
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 1.5,
+                speed: Math.random() * 0.5 + 0.1
             });
+        }
+    }
+
+    function animateStars() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+        stars.forEach(star => {
+            ctx.beginPath();
+            ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+            ctx.fill();
+            star.y -= star.speed;
+            if (star.y < 0) star.y = height;
         });
+        requestAnimationFrame(animateStars);
+    }
+    window.addEventListener('resize', initStars);
+    initStars();
+    animateStars();
 
-        // Выбор актива
-        function selectAsset(element, symbol) {
-            document.querySelectorAll('.asset-item').forEach(el => el.classList.remove('active'));
-            element.classList.add('active');
-            
-            // Меняем график на выбранный
-            document.getElementById('tv_mini').innerHTML = '';
-            new TradingView.widget({
-                "autosize": true, "symbol": "BYBIT:" + symbol, "interval": "1",
-                "theme": "dark", "style": "1", "locale": "ru",
-                "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true,
-                "container_id": "tv_mini"
-            });
-        }
-
-        // Открытие сделки
-        function openTrade(type) {
-            const text = document.getElementById('modalText');
-            if(type === 'LONG') {
-                text.innerHTML = `Направление: <span style="color:var(--neon-green)">LONG (Вверх)</span><br>Сумма: 10 USDT`;
-            } else {
-                text.innerHTML = `Направление: <span style="color:var(--neon-pink)">SHORT (Вниз)</span><br>Сумма: 10 USDT`;
-            }
-            document.getElementById('tradeModal').classList.add('active');
+    // --- НАВИГАЦИЯ ---
+    function switchTab(tabId, el) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById('view-' + tabId).classList.add('active');
+        
+        if (el) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
         }
         
-        function closeTrade() {
-            document.getElementById('tradeModal').classList.remove('active');
-        }
-    </script>
+        if (tabId === 'calc') fillCalcFromTerminal();
+        if (tabId === 'journal') renderJournal();
+    }
 
-    <script src="https://s3.tradingview.com/tv.js"></script>
-    <script>
-        // Главный график на 2 экране
-        new TradingView.widget({ "autosize": true, "symbol": "BYBIT:BTCUSDT", "interval": "15", "theme": "dark", "style": "1", "locale": "ru", "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true, "container_id": "tv_main" });
-        // Мини-график на 4 экране
-        new TradingView.widget({ "autosize": true, "symbol": "BYBIT:BTCUSDT", "interval": "1", "theme": "dark", "style": "1", "locale": "ru", "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true, "container_id": "tv_mini" });
+    function goToTerminal(symbol) {
+        document.getElementById('symbolSelect').value = symbol;
+        switchTab('terminal', document.querySelectorAll('.nav-item')[1]);
+        fetchData();
+    }
+
+    // --- ПРИВЕТСТВИЕ ---
+    const hour = new Date().getHours();
+    let greeting = "Добрый день, Трейдер";
+    if (hour < 12) greeting = "Доброе утро, Трейдер";
+    else if (hour >= 18) greeting = "Добрый вечер, Трейдер";
+    document.getElementById('greeting').innerText = greeting;
+
+    // --- БАЛАНС ---
+    let balance = parseFloat(localStorage.getItem('club91_balance')) || 10000;
+    function updateBalanceUI() {
+        document.getElementById('demoBalance').innerText = balance.toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('calcBalance').value = balance;
+    }
+    updateBalanceUI();
+
+    function editBalance() {
+        const newBal = prompt("Введите новый демо-баланс (USDT):", balance);
+        if (newBal && !isNaN(newBal)) {
+            balance = parseFloat(newBal);
+            localStorage.setItem('club91_balance', balance);
+            updateBalanceUI();
+        }
+    }        // --- ГРАФИК TRADINGVIEW ---
+        const chartContainer = document.getElementById('chart');
+        const chart = LightweightCharts.createChart(chartContainer, {
+            layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#94a3b8' },
+            grid: { vertLines: { color: 'rgba(255, 255, 255, 0.03)' }, horzLines: { color: 'rgba(255, 255, 255, 0.03)' } },
+            crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+            rightPriceScale: { borderColor: 'rgba(255, 255, 255, 0.1)' },
+            timeScale: { borderColor: 'rgba(255, 255, 255, 0.1)', timeVisible: true },
+        });
+
+        const candleSeries = chart.addCandlestickSeries({
+            upColor: '#10B981', downColor: '#F43F5E', borderVisible: false, wickUpColor: '#10B981', wickDownColor: '#F43F5E'
+        });
+        const ema20Series = chart.addLineSeries({ color: '#06B6D4', lineWidth: 1, crosshairMarkerVisible: false });
+        const ema50Series = chart.addLineSeries({ color: '#8B5CF6', lineWidth: 1, crosshairMarkerVisible: false });
+
+        // --- ЛОГИКА ТЕРМИНАЛА ---
+        let currentInterval = '15';
+        let latestData = { signal: 'WAIT', entry: 0, sl: 0, tp1: 0, tp2: 0, confidence: 0, explanation: '' };
+
+        function setTimeframe(interval, btn) {
+            document.querySelectorAll('#tf-container button').forEach(b => {
+                b.classList.remove('bg-purple-600', 'text-white');
+                b.classList.add('text-gray-400');
+            });
+            btn.classList.remove('text-gray-400');
+            btn.classList.add('bg-purple-600', 'text-white');
+            currentInterval = interval;
+            fetchData();
+        }
+
+        function calculateEMA(prices, period) {
+            const k = 2 / (period + 1);
+            let emaArray = [prices[0]];
+            for (let i = 1; i < prices.length; i++) {
+                emaArray.push(prices[i] * k + emaArray[i - 1] * (1 - k));
+            }
+            return emaArray;
+        }
+
+        function calculateRSI(prices, period = 14) {
+            let gains = 0, losses = 0;
+            for (let i = 1; i <= period; i++) {
+                const diff = prices[i] - prices[i - 1];
+                if (diff >= 0) gains += diff; else losses -= diff;
+            }
+            let avgGain = gains / period, avgLoss = losses / period;
+            let rs = avgGain / (avgLoss === 0 ? 0.0001 : avgLoss);
+            return 100 - (100 / (1 + rs));
+        }
+
+        function calculateATR(candles, period = 14) {
+            let trSum = 0;
+            for (let i = candles.length - period; i < candles.length; i++) {
+                const high = candles[i].high, low = candles[i].low, prevClose = candles[i-1].close;
+                const tr = Math.max(high - low, Math.abs(high - prevClose), Math.abs(low - prevClose));
+                trSum += tr;
+            }
+            return trSum / period;
+        }
+
+        async function fetchData() {
+            const symbol = document.getElementById('symbolSelect').value;
+            try {
+                const url = `https://api.bybit.com/v5/market/kline?category=spot&symbol=${symbol}&interval=${currentInterval}&limit=150`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.retCode === 0) {
+                    const rawCandles = data.result.list.reverse(); 
+                    const candles = rawCandles.map(item => ({
+                        time: Math.floor(Number(item[0]) / 1000),
+                        open: parseFloat(item[1]), high: parseFloat(item[2]),
+                        low: parseFloat(item[3]), close: parseFloat(item[4]),
+                    }));
+
+                    candleSeries.setData(candles);
+
+                    const closes = candles.map(c => c.close);
+                    const ema20 = calculateEMA(closes, 20);
+                    const ema50 = calculateEMA(closes, 50);
+                    const rsi = calculateRSI(closes);
+                    const atr = calculateATR(candles);
+
+                    ema20Series.setData(candles.map((c, i) => ({ time: c.time, value: ema20[i] })));
+                    ema50Series.setData(candles.map((c, i) => ({ time: c.time, value: ema50[i] })));
+
+                    const lastPrice = closes[closes.length - 1];
+                    const lastEma20 = ema20[ema20.length - 1];
+                    const lastEma50 = ema50[ema50.length - 1];
+
+                    let signal = 'WAIT', confidence = 0, explanation = '';
+
+                    if (lastEma20 > lastEma50 && lastPrice > lastEma20 && rsi < 70) {
+                        signal = 'LONG'; confidence = 75 + (rsi < 60 ? 15 : 0);
+                        explanation = `Цена закрепилась выше EMA 50. Быстрая EMA 20 направлена вверх. RSI находится в зоне ${rsi.toFixed(1)} — есть пространство для роста без перегрева.`;
+                    } else if (lastEma20 < lastEma50 && lastPrice < lastEma20 && rsi > 30) {
+                        signal = 'SHORT'; confidence = 75 + (rsi > 40 ? 15 : 0);
+                        explanation = `Цена ниже EMA 50. EMA 20 смотрит вниз. RSI = ${rsi.toFixed(1)} — рынок слабый, есть куда падать.`;
+                    } else {
+                        signal = 'WAIT'; confidence = 50;
+                        explanation = `Рынок во флэте или зоне перекупленности. RSI = ${rsi.toFixed(1)}. Лучше подождать.`;
+                    }
+
+                    const slDistance = atr * 1.5;
+                    let sl, tp1, tp2;
+
+                    if (signal === 'LONG') {
+                        sl = lastPrice - slDistance;
+                        tp1 = lastPrice + (slDistance * 2);
+                        tp2 = lastPrice + (slDistance * 3);
+                    } else if (signal === 'SHORT') {
+                        sl = lastPrice + slDistance;
+                        tp1 = lastPrice - (slDistance * 2);
+                        tp2 = lastPrice - (slDistance * 3);
+                    } else {
+                        sl = lastPrice - slDistance;
+                        tp1 = lastPrice + slDistance;
+                        tp2 = lastPrice + (slDistance * 2);
+                    }
+
+                    latestData = { signal, entry: lastPrice, sl, tp1, tp2, confidence, explanation };
+                    updateTerminalUI(signal, confidence, lastPrice, sl, tp1, tp2, explanation);
+
+                } else {
+                    showNetworkError();
+                }
+            } catch (error) {
+                showNetworkError();
+            }
+            resetCountdown();
+        }
+
+        function updateTerminalUI(signal, confidence, entry, sl, tp1, tp2, explanation) {
+            const signalEl = document.getElementById('aiSignal');
+            signalEl.className = 'text-center py-3 rounded-xl font-orbitron font-bold text-lg mb-3 transition-all ' + 
+                (signal === 'LONG' ? 'status-long' : signal === 'SHORT' ? 'status-short' : 'status-wait');
+            signalEl.innerText = signal === 'LONG' ? '🚀 ПОКУПКА (LONG)' : signal === 'SHORT' ? '🔻 ПРОДАЖА (SHORT)' : '⏳ ОЖИДАНИЕ / ФЛЭТ';
+
+            document.getElementById('aiConfidenceBar').style.width = confidence + '%';
+            document.getElementById('aiConfidenceText').innerText = confidence + '%';
+            document.getElementById('entryPrice').innerText = entry.toFixed(4);
+            document.getElementById('stopLoss').innerText = sl.toFixed(4);
+            document.getElementById('takeProfit').innerText = tp1.toFixed(4);
+            document.getElementById('takeProfit2').innerText = tp2.toFixed(4);
+            document.getElementById('aiExplanation').innerText = explanation;
+        }
+
+        function showNetworkError() {
+            const signalEl = document.getElementById('aiSignal');
+            signalEl.className = 'text-center py-3 rounded-xl font-orbitron font-bold text-lg mb-3 status-wait';
+            signalEl.innerText = '⚠️ ОШИБКА СЕТИ';
+        }
+
+        let timeLeft = 20;
+        let timerId;
+        function resetCountdown() {
+            clearInterval(timerId);
+            timeLeft = 20;
+            document.getElementById('countdown').innerText = timeLeft;
+            timerId = setInterval(() => {
+                timeLeft--;
+                document.getElementById('countdown').innerText = timeLeft;
+                if (timeLeft <= 0) fetchData();
+            }, 1000);
+        }
+
+        function fillCalcFromTerminal() {
+            document.getElementById('calcEntry').value = latestData.entry.toFixed(4);
+            document.getElementById('calcSL').value = latestData.sl.toFixed(4);
+        }
+
+        function calculatePosition() {
+            const bal = parseFloat(document.getElementById('calcBalance').value);
+            const riskPct = parseFloat(document.getElementById('calcRisk').value);
+            const entry = parseFloat(document.getElementById('calcEntry').value);
+            const sl = parseFloat(document.getElementById('calcSL').value);
+
+            if (!bal || !entry || !sl || entry === sl) return alert("Введите корректные данные");
+
+            const riskAmount = bal * (riskPct / 100);
+            const slDiff = Math.abs(entry - sl);
+            const posCoins = riskAmount / slDiff;
+            const posUsdt = posCoins * entry;
+
+            document.getElementById('calcResult').classList.remove('hidden');
+            document.getElementById('resRiskUsdt').innerText = riskAmount.toFixed(2);
+            document.getElementById('resVolumeUsdt').innerText = posUsdt.toFixed(2);
+            document.getElementById('resVolumeCoins').innerText = posCoins.toFixed(4);
+        }
+
+        function openDemoTrade() {
+            if (latestData.signal === 'WAIT') return alert("Нет сигнала!");
+            const trade = { id: Date.now(), type: latestData.signal, entry: latestData.entry, sl: latestData.sl, date: new Date().toLocaleString(), result: 'OPEN' };
+            let journal = JSON.parse(localStorage.getItem('club91_journal')) || [];
+            journal.push(trade);
+            localStorage.setItem('club91_journal', JSON.stringify(journal));
+            alert(`Сделка ${trade.type} открыта!`);
+            switchTab('journal', document.querySelectorAll('.nav-item')[3]);
+        }
+
+        function renderJournal() {
+            const list = document.getElementById('journalList');
+            let journal = JSON.parse(localStorage.getItem('club91_journal')) || [];
+            if (journal.length === 0) {
+                list.innerHTML = '<div class="text-center text-gray-500 text-sm mt-10">Журнал пуст.</div>';
+                return;
+            }
+            list.innerHTML = journal.reverse().map(t => `
+                <div class="glass-panel p-3 border-l-4 ${t.type === 'LONG' ? 'border-green-500' : 'border-pink-500'} flex justify-between items-center mb-2">
+                    <div>
+                        <div class="font-bold font-orbitron text-sm ${t.type === 'LONG' ? 'text-green-500' : 'text-pink-500'}">${t.type}</div>
+                        <div class="text-[10px] text-gray-500 font-mono mt-1">${t.date}</div>
+                        <div class="text-xs mt-1">Вход: <span class="font-mono text-white">${t.entry.toFixed(4)}</span></div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        ${t.result === 'OPEN' ? `
+                            <button class="bg-green-900/50 border border-green-500 text-green-400 text-xs px-2 py-1 rounded" onclick="closeTrade(${t.id}, 'WIN')">WIN</button>
+                            <button class="bg-pink-900/50 border border-pink-500 text-pink-400 text-xs px-2 py-1 rounded" onclick="closeTrade(${t.id}, 'LOSS')">LOSS</button>
+                        ` : `<div class="text-sm font-bold ${t.result === 'WIN' ? 'text-green-500' : 'text-pink-500'}">${t.result}</div>`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function closeTrade(id, result) {
+            let journal = JSON.parse(localStorage.getItem('club91_journal')) || [];
+            const index = journal.findIndex(t => t.id === id);
+            if (index !== -1) {
+                journal[index].result = result;
+                localStorage.setItem('club91_journal', JSON.stringify(journal));
+                renderJournal();
+            }
+        }
+
+        function toggleAccordion(el) {
+            const content = el.nextElementSibling;
+            const icon = el.querySelector('i');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        async function updateMiniTickers() {
+            try {
+                const res = await fetch('https://api.bybit.com/v5/market/tickers?category=spot');
+                const data = await res.json();
+                if (data.retCode === 0) {
+                    const tickers = data.result.list;
+                    ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'TONUSDT'].forEach(sym => {
+                        const t = tickers.find(x => x.symbol === sym);
+                        if (t) {
+                            const price = parseFloat(t.lastPrice).toFixed(2);
+                            const change = parseFloat(t.price24hPcnt * 100).toFixed(2);
+                            document.getElementById(`price-${sym}`).innerText = price;
+                            const changeEl = document.getElementById(`change-${sym}`);
+                            changeEl.innerText = (change >= 0 ? '+' : '') + change + '%';
+                            changeEl.className = `font-mono text-[10px] ${change >= 0 ? 'text-green-400' : 'text-pink-400'}`;
+                        }
+                    });
+                }
+            } catch (e) { console.log("Ошибка мини-тикеров"); }
+        }
+
+        function refreshAllData() {
+            updateMiniTickers();
+            const core = document.querySelector('.core-91');
+            core.style.animation = 'none';
+            core.offsetHeight; 
+            core.style.animation = 'pulse-glow 3s infinite';
+        }
+
+        // --- СТАРТ ---
+        updateMiniTickers();
+        setInterval(updateMiniTickers, 5000);
+        fetchData(); 
     </script>
 </body>
-        </html>
+</html>
