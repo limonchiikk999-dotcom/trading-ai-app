@@ -9,7 +9,7 @@
 
         :root {
             --bg-space: #05050a;
-            --panel-bg: rgba(20, 20, 35, 0.6);
+            --panel-bg: rgba(20, 20, 35, 0.7);
             --neon-purple: #9d4edd;
             --neon-blue: #00f5d4;
             --neon-pink: #f15bb5;
@@ -27,16 +27,15 @@
             background-image: 
                 radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.15), transparent 25%),
                 radial-gradient(circle at 85% 30%, rgba(0, 245, 212, 0.1), transparent 25%);
+            min-height: 100vh;
         }
 
-        /* Экран (Страница) */
         .page {
             display: none;
             min-height: 100vh;
             padding: 20px;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             animation: fadeIn 0.4s ease-out forwards;
         }
         .page.active { display: flex; }
@@ -46,38 +45,34 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Стеклянная панель */
         .glass-panel {
             background: var(--panel-bg);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--border-glass);
-            border-radius: 24px;
-            padding: 30px 20px;
+            border-radius: 20px;
+            padding: 20px;
             width: 100%;
-            max-width: 400px;
+            max-width: 450px;
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            position: relative;
-            overflow: hidden;
+            margin-bottom: 20px;
         }
 
-        /* Неоновая кнопка */
         .btn-neon {
             background: transparent;
             color: var(--text-main);
             border: 2px solid var(--neon-purple);
-            padding: 16px 32px;
-            font-size: 18px;
+            padding: 15px;
+            font-size: 16px;
             font-weight: 800;
             border-radius: 12px;
             cursor: pointer;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            position: relative;
+            letter-spacing: 1px;
             transition: all 0.3s ease;
             box-shadow: 0 0 10px rgba(157, 78, 221, 0.2), inset 0 0 10px rgba(157, 78, 221, 0.2);
             width: 100%;
-            margin-top: 20px;
+            margin-top: 15px;
         }
 
         .btn-neon:hover, .btn-neon:active {
@@ -85,196 +80,207 @@
             background: rgba(157, 78, 221, 0.1);
             text-shadow: 0 0 8px #fff;
         }
-
-        /* Главная (Страница 1) */
-        .club-title {
-            font-size: 14px;
-            color: var(--neon-blue);
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            text-align: center;
-            margin-bottom: 5px;
+        
+        .btn-blue {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 245, 212, 0.2), inset 0 0 10px rgba(0, 245, 212, 0.2);
         }
+        .btn-blue:hover, .btn-blue:active {
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.8), inset 0 0 20px rgba(0, 245, 212, 0.5);
+            background: rgba(0, 245, 212, 0.1);
+        }
+
+        /* --- ЭКРАН 1 --- */
+        .club-title { font-size: 12px; color: var(--neon-blue); letter-spacing: 4px; text-align: center; text-transform: uppercase;}
         .club-91 {
-            font-size: 72px;
-            font-weight: 800;
-            text-align: center;
-            line-height: 1;
+            font-size: 64px; font-weight: 800; text-align: center; line-height: 1;
             background: linear-gradient(135deg, #fff, var(--neon-purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 20px rgba(157, 78, 221, 0.4);
-            margin-bottom: 20px;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(157, 78, 221, 0.4); margin-bottom: 10px;
         }
-
-        /* Треугольник */
         .triangle-container {
-            width: 200px;
-            height: 160px;
-            margin: 20px auto;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
-        }
-        .triangle-svg {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 10px var(--neon-purple));
+            width: 180px; height: 150px; margin: 20px auto;
+            position: relative; display: flex; justify-content: center; align-items: flex-end;
         }
         .triangle-text {
-            position: absolute;
-            bottom: 20px;
-            font-size: 24px;
-            font-weight: bold;
-            color: #fff;
-            text-shadow: 0 0 10px var(--neon-purple);
+            position: absolute; bottom: 15px; font-size: 24px; font-weight: bold;
+            color: #fff; text-shadow: 0 0 10px var(--neon-purple);
         }
 
-        /* Страница 2 */
-        .header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            max-width: 400px;
-            margin-bottom: 20px;
-        }
-        .back-btn {
-            background: none; border: none; color: var(--neon-blue);
-            font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 5px;
-        }
-
+        /* --- ЭКРАН 2 --- */
         .chart-box {
-            width: 100%;
-            height: 180px;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid rgba(0, 245, 212, 0.3);
-            border-radius: 16px;
-            position: relative;
-            margin-bottom: 20px;
-            overflow: hidden;
-        }
-        .chart-line {
-            width: 100%; height: 100%;
-            background-image: 
-                linear-gradient(rgba(0, 245, 212, 0.1) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 245, 212, 0.1) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-        .chart-svg {
-            position: absolute; bottom: 0; left: 0; width: 100%; height: 80%;
-            filter: drop-shadow(0 0 8px var(--neon-blue));
+            width: 100%; height: 250px; background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(0, 245, 212, 0.3); border-radius: 12px;
+            position: relative; margin-bottom: 20px; overflow: hidden;
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
+        .big-circle-container {
+            display: flex; justify-content: center; margin: 20px 0;
         }
-        .stat-card {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 16px;
-            padding: 15px;
-            text-align: center;
-        }
-        .stat-title { font-size: 12px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px;}
-        .stat-val { font-size: 24px; font-weight: bold; color: var(--neon-blue); text-shadow: 0 0 10px rgba(0,245,212,0.5);}
-
-        /* Круг с процентами */
         .circle-progress {
-            width: 120px; height: 120px;
-            border-radius: 50%;
-            margin: 0 auto 20px;
+            width: 140px; height: 140px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            background: conic-gradient(var(--neon-pink) 0%, var(--neon-pink) 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1) 100%);
-            position: relative;
-            box-shadow: 0 0 20px rgba(241, 91, 181, 0.3);
+            background: conic-gradient(var(--neon-pink) 0%, var(--neon-pink) 78%, rgba(255,255,255,0.1) 78%, rgba(255,255,255,0.1) 100%);
+            box-shadow: 0 0 30px rgba(241, 91, 181, 0.4); position: relative;
         }
         .circle-inner {
-            width: 100px; height: 100px;
-            background: var(--bg-space);
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 28px; font-weight: 800; color: #fff;
+            width: 115px; height: 115px; background: var(--bg-space);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: 800; color: #fff; text-shadow: 0 0 10px #fff;
         }
+
+        /* --- ЭКРАН 3 --- */
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;}
+        .stat-card {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 15px; text-align: center;
+        }
+        .stat-title { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px;}
+        .stat-val { font-size: 22px; font-weight: bold; color: var(--neon-blue);}
+        
+        .small-chart { width: 100%; height: 120px; border: 1px solid var(--border-glass); border-radius: 12px; overflow: hidden; margin-bottom: 15px; position: relative;}
+
+        .header-row {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; max-width: 450px; margin-bottom: 15px;
+        }
+        .back-btn { background: none; border: none; color: var(--neon-blue); font-size: 14px; cursor: pointer; }
 
     </style>
 </head>
 <body>
 
-    <!-- ЭКРАН 1: Главная -->
-    <div id="page1" class="page active">
+    <!-- ЭКРАН 1: ГЛАВНАЯ -->
+    <div id="page1" class="page active" style="justify-content: center;">
         <div class="glass-panel" style="text-align: center;">
             <div class="club-title">Cosmic Trading</div>
             <div class="club-91">CLVB 91</div>
-            
-            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">
-                Приветствую в клубе. Твой личный AI-помощник для анализа рынка.
-            </p>
+            <p style="color: var(--text-muted); font-size: 13px;">Приветствую в своем проекте</p>
 
-            <!-- Треугольник -->
             <div class="triangle-container">
-                <svg class="triangle-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <svg style="width:100%; height:100%; filter: drop-shadow(0 0 10px var(--neon-purple));" viewBox="0 0 100 100" preserveAspectRatio="none">
                     <polygon points="50,10 90,90 10,90" fill="rgba(157, 78, 221, 0.2)" stroke="var(--neon-purple)" stroke-width="3" />
                 </svg>
                 <div class="triangle-text">91</div>
             </div>
 
-            <button class="btn-neon" onclick="switchPage('page2')">В будущее</button>
+            <button class="btn-neon" onclick="switchPage('page2')">↓ В будущее</button>
         </div>
     </div>
 
-    <!-- ЭКРАН 2: Анализ -->
+    <!-- ЭКРАН 2: AI-РАЗБОР -->
     <div id="page2" class="page">
         <div class="header-row">
             <button class="back-btn" onclick="switchPage('page1')">← Назад</button>
-            <div style="font-weight: bold; color: var(--neon-purple);">AI-Разбор</div>
+            <div style="font-weight: bold; color: var(--neon-purple); font-size: 14px;">AI-Разбор графика</div>
         </div>
 
         <div class="glass-panel">
+            <!-- Треугольник над графиком -->
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; margin-bottom: 5px;">
+                <span style="color: var(--neon-blue);">Цена</span>
+                <span style="color: var(--neon-purple);">Уголок</span>
+                <span style="color: var(--neon-pink);">Прогноз</span>
+            </div>
+
+            <!-- Реальный график -->
             <div class="chart-box">
-                <div class="chart-line"></div>
-                <svg class="chart-svg" viewBox="0 0 100 50" preserveAspectRatio="none">
-                    <path d="M0,40 L10,30 L20,35 L30,20 L40,25 L50,10 L60,15 L70,5 L80,10 L90,2 L100,5" fill="none" stroke="var(--neon-blue)" stroke-width="2"/>
-                </svg>
-                <div style="position: absolute; top: 10px; left: 10px; display: flex; gap: 10px; font-size: 10px; font-weight: bold;">
-                    <span style="color: var(--neon-blue)">Цена</span>
-                    <span style="color: var(--neon-purple)">Уголок</span>
-                    <span style="color: var(--neon-pink)">Прогноз</span>
+                <div id="tradingview_main" style="height:100%; width:100%;"></div>
+            </div>
+
+            <!-- Большой круг -->
+            <div class="big-circle-container">
+                <div class="circle-progress">
+                    <div class="circle-inner">?%</div>
                 </div>
             </div>
 
-            <div class="circle-progress">
-                <div class="circle-inner">75%</div>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-title">Волатильность</div>
-                    <div class="stat-val" style="color: var(--neon-purple); text-shadow: 0 0 10px rgba(157,78,221,0.5);">2%</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-title">Риск</div>
-                    <div class="stat-val" style="color: var(--neon-pink); text-shadow: 0 0 10px rgba(241,91,181,0.5);">7%</div>
-                </div>
-            </div>
-
-            <button class="btn-neon" style="border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 245, 212, 0.2);">В сделку</button>
+            <button class="btn-neon" onclick="switchPage('page3')">К главному</button>
         </div>
     </div>
 
+    <!-- ЭКРАН 3: СДЕЛКИ (Правая колонка твоего рисунка) -->
+    <div id="page3" class="page">
+        <div class="header-row">
+            <button class="back-btn" onclick="switchPage('page2')">← Назад</button>
+            <div style="font-weight: bold; color: var(--neon-blue); font-size: 14px;">Сделки</div>
+        </div>
+
+        <div class="glass-panel">
+            <!-- Два процента сверху -->
+            <div class="grid-2col">
+                <div class="stat-card">
+                    <div class="stat-title">Риск</div>
+                    <div class="stat-val" style="color: var(--neon-pink);">7%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Волатильность</div>
+                    <div class="stat-val" style="color: var(--neon-blue);">2%</div>
+                </div>
+            </div>
+
+            <!-- Маленький график 1 -->
+            <div class="small-chart">
+                <div id="tradingview_mini1" style="height:100%; width:100%;"></div>
+            </div>
+
+            <!-- Блоки с текстом -->
+            <div class="grid-2col">
+                <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px; border: 1px solid var(--border-glass);">
+                    <div style="font-size: 10px; color: var(--text-muted);">ВОЛОТИЛЬНОСТЬ</div>
+                    <div style="font-size: 13px; font-weight: bold;">9 выше цели</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px; border: 1px solid var(--border-glass);">
+                    <div style="font-size: 10px; color: var(--text-muted);">ПАТТЕРНЫ</div>
+                    <div style="font-size: 13px; font-weight: bold; color: var(--neon-blue);">Бычий флаг</div>
+                </div>
+            </div>
+
+            <!-- Маленький график 2 -->
+            <div class="small-chart" style="margin-top: 15px;">
+                <div id="tradingview_mini2" style="height:100%; width:100%;"></div>
+            </div>
+
+            <!-- Кнопка внизу -->
+            <button class="btn-neon btn-blue">Быстро перейти к сделке</button>
+        </div>
+    </div>
+
+    <!-- СКРИПТ ПЕРЕКЛЮЧЕНИЯ -->
     <script>
         function switchPage(pageId) {
-            // Скрываем все страницы
-            document.querySelectorAll('.page').forEach(page => {
-                page.classList.remove('active');
-            });
-            // Показываем нужную
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0); // Скролл наверх при переходе
         }
+    </script>
+
+    <!-- СКРИПТЫ ГРАФИКОВ TRADINGVIEW -->
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+        // Главный график
+        new TradingView.widget({
+            "autosize": true, "symbol": "BYBIT:BTCUSDT", "interval": "15",
+            "theme": "dark", "style": "1", "locale": "ru",
+            "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true,
+            "container_id": "tradingview_main"
+        });
+
+        // Маленький график 1 (на 3 экране)
+        new TradingView.widget({
+            "autosize": true, "symbol": "BYBIT:ETHUSDT", "interval": "60",
+            "theme": "dark", "style": "3", "locale": "ru",
+            "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true,
+            "container_id": "tradingview_mini1"
+        });
+
+        // Маленький график 2 (на 3 экране)
+        new TradingView.widget({
+            "autosize": true, "symbol": "BYBIT:SOLUSDT", "interval": "60",
+            "theme": "dark", "style": "3", "locale": "ru",
+            "toolbar_bg": "#05050a", "hide_top_toolbar": true, "hide_legend": true,
+            "container_id": "tradingview_mini2"
+        });
     </script>
 </body>
 </html>
