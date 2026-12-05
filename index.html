@@ -49,16 +49,16 @@
 
         .big-eyes {
             display: flex;
-            gap: 100px; /* Очень широко раздвинуты */
-            margin-top: -30px;
+            gap: 100px; 
+            margin-top: -100px; /* Подняли глаза чуть выше центра */
         }
 
         /* --- ФОРМА ГЛАЗ --- */
         .big-eye {
-            width: 150px; /* Очень длинные */
-            height: 25px; /* Тонкие */
+            width: 150px; 
+            height: 25px; 
             position: relative;
-            border-bottom: 5px solid var(--neon-yellow); /* Жирный желтый неон */
+            border-bottom: 5px solid var(--neon-yellow); 
             border-radius: 50% / 0 0 100% 100%; 
             box-shadow: 0 8px 20px var(--neon-yellow), inset 0 -5px 15px var(--neon-yellow);
             background: transparent; 
@@ -78,11 +78,9 @@
             left: 50%;
             transform: translateX(-50%);
             box-shadow: 0 0 10px 3px rgba(0,0,0,0.9); 
-            /* Плавная анимация движения туда-сюда */
             animation: lookAround 3s ease-in-out infinite alternate;
         }
 
-        /* Анимация: зрачок ездит влево-вправо */
         @keyframes lookAround {
             0% { transform: translate(calc(-50% - 40px), 0); }
             100% { transform: translate(calc(-50% + 40px), 0); }
@@ -98,6 +96,7 @@
             padding: 20px;
             opacity: 0;
             transition: opacity 1.5s ease-in-out;
+            margin-top: -40px; /* Подняли весь контент вверх */
         }
 
         .main-content.visible { opacity: 1; }
@@ -112,7 +111,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 10px; /* Уменьшили отступ, чтобы поднять круг */
         }
 
         .circle-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
@@ -131,9 +130,19 @@
         @keyframes fadeInText { to { opacity: 1; } }
         @keyframes popInText { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
 
-        /* Текст снизу */
-        .welcome-text { text-align: center; font-size: 14px; font-weight: 600; line-height: 1.5; color: #e0e0e0; max-width: 90%; margin-bottom: 20px; min-height: 65px; }
-        .cursor { display: inline-block; width: 2px; height: 14px; background-color: var(--neon-red); animation: blink 0.7s infinite; vertical-align: middle; margin-left: 2px; opacity: 0; }
+        /* Текст снизу (УВЕЛИЧИЛИ ШРИФТ) */
+        .welcome-text { 
+            text-align: center; 
+            font-size: 18px; /* Увеличили размер */
+            font-weight: 700; /* Сделали жирнее */
+            line-height: 1.5; 
+            color: #e0e0e0; 
+            max-width: 95%; 
+            margin-bottom: 25px; 
+            min-height: 85px; 
+        }
+        
+        .cursor { display: inline-block; width: 3px; height: 18px; background-color: var(--neon-red); animation: blink 0.7s infinite; vertical-align: middle; margin-left: 2px; opacity: 0; }
         .cursor.show { opacity: 1; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
@@ -186,7 +195,6 @@
     </div>
 
     <script>
-        // Логика приветствия
         const hour = new Date().getHours();
         const greetingEl = document.getElementById('greeting-text');
         if (hour >= 5 && hour < 12) greetingEl.innerText = 'ДОБРОЕ УТРО';
@@ -195,19 +203,12 @@
 
         const introScreen = document.getElementById('intro-screen');
         const mainContent = document.getElementById('main-content');
-        
-        // Время показа глаз (5 секунд)
         const INTRO_TIME = 5000; 
 
-        // Переключение экранов
         setTimeout(() => {
-            // Глаза исчезают (плавно)
             introScreen.classList.add('hidden');
-            
-            // Круг появляется (плавно)
             mainContent.classList.add('visible');
             
-            // Запуск анимаций круга и текста
             setTimeout(() => {
                 document.getElementById('circle-fill').classList.add('animate-circle');
                 document.getElementById('greeting-text').classList.add('animate-greeting');
@@ -228,7 +229,6 @@
 
         }, INTRO_TIME); 
 
-        // Печатающийся текст
         const textToType = "Добро пожаловать в клуб 91,\nты попал в неизвестность, которая станет твоим началом к новым возможностям.";
         const typewriterEl = document.getElementById('typewriter-text');
         const cursorEl = document.getElementById('cursor');
@@ -254,7 +254,6 @@
             type();
         }
 
-        // Звездное небо
         const canvas = document.getElementById('stars-canvas');
         const ctx = canvas.getContext('2d');
         let width, height, stars = [], meteors = [];
