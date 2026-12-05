@@ -37,7 +37,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 999; /* Поверх всего */
+            z-index: 999;
             transition: opacity 1.5s ease-in-out, visibility 1.5s;
         }
 
@@ -48,35 +48,53 @@
 
         .big-eyes {
             display: flex;
-            gap: 40px;
+            gap: 30px;
         }
 
+        /* --- ФОРМА ГЛАЗ КАК НА ВИДЕО --- */
         .big-eye {
             width: 140px;
-            height: 70px;
+            height: 60px;
             background: #111;
-            border-radius: 70px 70px 0 0;
-            border: 3px solid var(--neon-orange);
-            box-shadow: 0 0 30px var(--neon-orange), inset 0 0 20px var(--neon-orange);
             position: relative;
             overflow: hidden;
-            transform: rotate(-10deg);
+            /* Вырезаем форму глаза (полумесяц) */
+            clip-path: polygon(0% 100%, 100% 100%, 85% 0%, 15% 0%);
+            /* Внутреннее свечение */
+            box-shadow: inset 0 0 20px var(--neon-orange), inset 0 0 10px rgba(255,106,0,0.5);
+            border-bottom: 3px solid var(--neon-orange); /* Яркая нижняя линия */
+        }
+
+        .big-eye.left {
+            transform: rotate(10deg); /* Наклон как на фуре */
         }
 
         .big-eye.right {
-            transform: rotate(10deg);
+            transform: rotate(-10deg);
+        }
+
+        /* Внешнее свечение (чтобы обводка светилась) */
+        .big-eye::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--neon-orange);
+            clip-path: polygon(0% 100%, 100% 100%, 85% 0%, 15% 0%);
+            filter: blur(10px);
+            opacity: 0.5;
+            z-index: -1;
         }
 
         .big-pupil {
-            width: 40px;
-            height: 40px;
+            width: 30px;
+            height: 30px;
             background: var(--neon-orange);
             border-radius: 50%;
             position: absolute;
-            top: 50%;
+            top: 60%; /* Чуть ниже центра */
             left: 50%;
             transform: translate(-50%, -50%);
-            box-shadow: 0 0 25px 5px var(--neon-orange);
+            box-shadow: 0 0 20px 5px var(--neon-orange);
             transition: 0.1s linear;
         }
 
@@ -88,13 +106,11 @@
             width: 100%;
             max-width: 600px;
             padding: 20px;
-            opacity: 0; /* Скрыто изначально */
+            opacity: 0;
             transition: opacity 1s ease-in-out;
         }
 
-        .main-content.visible {
-            opacity: 1;
-        }
+        .main-content.visible { opacity: 1; }
 
         /* Круг */
         .circle-wrapper {
@@ -109,52 +125,24 @@
             margin-bottom: 20px;
         }
 
-        .circle-svg {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            transform: rotate(-90deg);
-            overflow: visible;
-        }
-
+        .circle-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
         .circle-bg { fill: none; stroke: rgba(255, 0, 60, 0.05); stroke-width: 8; }
+        .circle-fill { fill: none; stroke: var(--neon-red); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 314; stroke-dashoffset: 314; filter: drop-shadow(0 0 10px var(--neon-red)) drop-shadow(0 0 25px var(--neon-red)); }
 
-        .circle-fill {
-            fill: none; stroke: var(--neon-red); stroke-width: 8; stroke-linecap: round;
-            stroke-dasharray: 314; stroke-dashoffset: 314;
-            filter: drop-shadow(0 0 10px var(--neon-red)) drop-shadow(0 0 25px var(--neon-red));
-        }
-
-        /* Анимация заливки запускается по классу */
         .animate-circle { animation: fillCircle 3s ease-out forwards; }
         @keyframes fillCircle { 0% { stroke-dashoffset: 314; } 100% { stroke-dashoffset: 0; } }
 
-        /* Текст внутри */
         .circle-content { text-align: center; position: relative; z-index: 2; }
-
-        .greeting {
-            font-size: 10px; color: #fff; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 5px;
-            text-shadow: 0 0 10px var(--neon-red); opacity: 0;
-        }
-
-        .club-title {
-            font-family: 'Orbitron', sans-serif; font-size: 50px; font-weight: 900;
-            color: var(--neon-orange); line-height: 1;
-            text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-orange), 0 0 20px var(--neon-orange), 0 0 40px var(--neon-orange);
-            opacity: 0;
-        }
+        .greeting { font-size: 10px; color: #fff; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 5px; text-shadow: 0 0 10px var(--neon-red); opacity: 0; }
+        .club-title { font-family: 'Orbitron', sans-serif; font-size: 50px; font-weight: 900; color: var(--neon-orange); line-height: 1; text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-orange), 0 0 20px var(--neon-orange), 0 0 40px var(--neon-orange); opacity: 0; }
 
         .animate-text { animation: popInText 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
         .animate-greeting { animation: fadeInText 1s ease-out forwards; }
-        
         @keyframes fadeInText { to { opacity: 1; } }
         @keyframes popInText { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
 
         /* Текст снизу */
-        .welcome-text {
-            text-align: center; font-size: 14px; font-weight: 600; line-height: 1.5;
-            color: #e0e0e0; max-width: 90%; margin-bottom: 20px; min-height: 65px;
-        }
-
+        .welcome-text { text-align: center; font-size: 14px; font-weight: 600; line-height: 1.5; color: #e0e0e0; max-width: 90%; margin-bottom: 20px; min-height: 65px; }
         .cursor { display: inline-block; width: 2px; height: 14px; background-color: var(--neon-red); animation: blink 0.7s infinite; vertical-align: middle; margin-left: 2px; opacity: 0; }
         .cursor.show { opacity: 1; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
@@ -162,18 +150,9 @@
         /* Кнопка */
         .btn-wrapper { opacity: 0; }
         .btn-wrapper.visible { animation: fadeInText 1s ease-out forwards; }
-        
-        .btn-analyze {
-            position: relative; background: transparent; border: 2px solid var(--neon-orange);
-            color: var(--neon-orange); padding: 14px 35px; font-size: 14px; font-weight: 700;
-            font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: 2px;
-            border-radius: 30px; cursor: pointer; overflow: hidden;
-            box-shadow: 0 0 20px rgba(255, 106, 0, 0.2), inset 0 0 15px rgba(255, 106, 0, 0.1);
-            transition: 0.3s; z-index: 1; animation: pulseBtn 2s infinite alternate;
-        }
+        .btn-analyze { position: relative; background: transparent; border: 2px solid var(--neon-orange); color: var(--neon-orange); padding: 14px 35px; font-size: 14px; font-weight: 700; font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: 2px; border-radius: 30px; cursor: pointer; overflow: hidden; box-shadow: 0 0 20px rgba(255, 106, 0, 0.2), inset 0 0 15px rgba(255, 106, 0, 0.1); transition: 0.3s; z-index: 1; animation: pulseBtn 2s infinite alternate; }
         @keyframes pulseBtn { 0% { box-shadow: 0 0 15px rgba(255, 106, 0, 0.2); } 100% { box-shadow: 0 0 30px rgba(255, 106, 0, 0.6); } }
         .btn-analyze:active { transform: scale(0.95); }
-
         .rocket { position: absolute; font-size: 16px; top: 50%; transform: translateY(-50%); opacity: 0; pointer-events: none; filter: drop-shadow(0 0 5px var(--neon-orange)); }
         .rocket.left { left: 0; animation: flyRight 2.5s linear infinite; }
         .rocket.right { right: 0; transform: translateY(-50%) rotate(180deg); animation: flyLeft 2.5s linear infinite 1.25s; }
@@ -196,23 +175,19 @@
 
     <!-- ЭКРАН 2: ОСНОВНОЙ КОНТЕНТ -->
     <div class="main-content" id="main-content">
-        
         <div class="circle-wrapper">
             <svg class="circle-svg" viewBox="0 0 100 100">
                 <circle class="circle-bg" cx="50" cy="50" r="50"></circle>
                 <circle class="circle-fill" id="circle-fill" cx="50" cy="50" r="50"></circle>
             </svg>
-            
             <div class="circle-content">
                 <div class="greeting" id="greeting-text">ДОБРЫЙ ДЕНЬ</div>
                 <div class="club-title" id="club-title">CLUB 91</div>
             </div>
         </div>
-
         <div class="welcome-text">
             <span id="typewriter-text"></span><span class="cursor" id="cursor"></span>
         </div>
-
         <div class="btn-wrapper" id="btn-wrapper">
             <button class="btn-analyze" onclick="alert('Переход к анализу (следующая страница)')">
                 <span class="rocket left">🚀</span>
@@ -220,41 +195,31 @@
                 <span class="rocket right">🚀</span>
             </button>
         </div>
-
     </div>
 
     <script>
-        // --- 1. Логика приветствия ---
         const hour = new Date().getHours();
         const greetingEl = document.getElementById('greeting-text');
         if (hour >= 5 && hour < 12) greetingEl.innerText = 'ДОБРОЕ УТРО';
         else if (hour >= 12 && hour < 18) greetingEl.innerText = 'ДОБРЫЙ ДЕНЬ';
         else greetingEl.innerText = 'ДОБРЫЙ ВЕЧЕР';
 
-        // --- 2. Управление глазами ---
         const introScreen = document.getElementById('intro-screen');
         const mainContent = document.getElementById('main-content');
         const bigPupils = document.querySelectorAll('.big-pupil');
-        
-        // Время на первом экране (в миллисекундах) - 5 секунд
         const INTRO_TIME = 5000; 
 
-        // Движение зрачков за мышкой/пальцем
         function movePupils(x, y) {
             const rect = introScreen.getBoundingClientRect();
             const centerX = rect.left + rect.width / 2;
             const centerY = rect.top + rect.height / 2;
-            
             const deltaX = x - centerX;
             const deltaY = y - centerY;
-            const maxDistance = 25; // Сильнее двигаем большие глаза
-            
+            const maxDistance = 25; 
             const distance = Math.min(Math.sqrt(deltaX*deltaX + deltaY*deltaY), maxDistance * 5);
             const angle = Math.atan2(deltaY, deltaX);
-            
             const moveX = Math.cos(angle) * Math.min(distance, maxDistance);
             const moveY = Math.sin(angle) * Math.min(distance, maxDistance);
-
             bigPupils.forEach(pupil => {
                 pupil.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px))`;
             });
@@ -263,45 +228,37 @@
         document.addEventListener('mousemove', (e) => movePupils(e.clientX, e.clientY));
         document.addEventListener('touchmove', (e) => { if(e.touches.length > 0) movePupils(e.touches[0].clientX, e.touches[0].clientY); });
 
-        // Автоматическое моргание/движение, если ничего не происходит
         let idleInterval = setInterval(() => {
             const rx = (Math.random() - 0.5) * 40;
             const ry = (Math.random() - 0.5) * 20;
             bigPupils.forEach(pupil => pupil.style.transform = `translate(calc(-50% + ${rx}px), calc(-50% + ${ry}px))`);
         }, 1500);
-
         document.addEventListener('mousemove', () => clearInterval(idleInterval));
 
-        // --- 3. Смена экранов через 5 секунд ---
         setTimeout(() => {
-            // Скрываем глаза
             introScreen.classList.add('hidden');
-            
-            // Показываем основной контент
             mainContent.classList.add('visible');
             
-            // Запускаем анимацию круга и текста с задержкой
             setTimeout(() => {
                 document.getElementById('circle-fill').classList.add('animate-circle');
                 document.getElementById('greeting-text').classList.add('animate-greeting');
-            }, 500); // Круг начинает заливаться через 0.5 сек после появления
+            }, 500);
 
             setTimeout(() => {
                 document.getElementById('club-title').classList.add('animate-text');
-            }, 1500); // CLUB 91 появляется через 1.5 сек
+            }, 1500);
 
             setTimeout(() => {
                 document.getElementById('cursor').classList.add('show');
                 startTypewriter();
-            }, 2500); // Текст начинает печататься
+            }, 2500);
 
             setTimeout(() => {
                 document.getElementById('btn-wrapper').classList.add('visible');
-            }, 5000); // Кнопка появляется в конце
+            }, 5000);
 
         }, INTRO_TIME); 
 
-        // --- 4. Печатающийся текст ---
         const textToType = "Добро пожаловать в клуб 91,\nты попал в неизвестность, которая станет твоим началом к новым возможностям.";
         const typewriterEl = document.getElementById('typewriter-text');
         const cursorEl = document.getElementById('cursor');
@@ -311,7 +268,6 @@
         function startTypewriter() {
             if(typingStarted) return;
             typingStarted = true;
-            
             function type() {
                 if (charIndex < textToType.length) {
                     if (textToType.charAt(charIndex) === '\n') {
@@ -328,7 +284,6 @@
             type();
         }
 
-        // --- 5. Звездное небо (работает всегда на фоне) ---
         const canvas = document.getElementById('stars-canvas');
         const ctx = canvas.getContext('2d');
         let width, height, stars = [], meteors = [];
