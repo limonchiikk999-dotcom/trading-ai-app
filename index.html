@@ -1,653 +1,356 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CLUB 91 | Cosmic Terminal</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --bg-color: #030308;
-            --panel-bg: rgba(15, 18, 30, 0.65);
-            --border-color: rgba(139, 92, 246, 0.25);
-            --neon-purple: #8B5CF6;
-            --neon-blue: #06B6D4;
-            --neon-green: #10B981;
-            --neon-pink: #F43F5E;
-            --text-main: #ffffff;
-            --text-muted: #94a3b8;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Inter', sans-serif;
-            overflow: hidden; 
-            height: 100vh;
-        }
-
-        .font-orbitron { font-family: 'Orbitron', sans-serif; }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-        #stars-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-
-        .glass-panel {
-            background: var(--panel-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-        }
-
-        ::-webkit-scrollbar { width: 0px; background: transparent; }
-
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3), inset 0 0 10px rgba(139, 92, 246, 0.2); transform: scale(1); }
-            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6), inset 0 0 20px rgba(139, 92, 246, 0.4); transform: scale(1.02); }
-        }
-        .core-91 { animation: pulse-glow 3s infinite; }
-        
-        .tab-content { display: none; height: calc(100vh - 70px); overflow-y: auto; padding-bottom: 20px; }
-        .tab-content.active { display: block; }
-
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 0; width: 100%; height: 70px;
-            background: rgba(10, 10, 15, 0.9); backdrop-filter: blur(20px);
-            border-top: 1px solid var(--border-color);
-            display: flex; justify-content: space-around; align-items: center;
-            z-index: 100; padding-bottom: env(safe-area-inset-bottom);
-        }
-        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 10px; gap: 4px; cursor: pointer; transition: 0.3s; }
-        .nav-item.active { color: var(--neon-purple); }
-
-        .btn-neon {
-            background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2));
-            border: 1px solid var(--neon-purple);
-            color: white; font-family: 'Orbitron', sans-serif; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 1px;
-            transition: 0.3s; text-align: center;
-        }
-        .btn-neon:active { background: linear-gradient(135deg, rgba(139,92,246,0.5), rgba(6,182,212,0.5)); box-shadow: 0 0 15px var(--neon-purple); }
-
-        .status-long { background: rgba(16, 185, 129, 0.1); color: var(--neon-green); border: 1px solid var(--neon-green); box-shadow: 0 0 15px rgba(16,185,129,0.3); }
-        .status-short { background: rgba(244, 63, 94, 0.1); color: var(--neon-pink); border: 1px solid var(--neon-pink); box-shadow: 0 0 15px rgba(244,63,94,0.3); }
-        .status-wait { background: rgba(234, 179, 8, 0.1); color: #eab308; border: 1px solid #eab308; box-shadow: 0 0 15px rgba(234,179,8,0.3); }
-
-        .progress-bar { transition: width 0.5s ease-in-out; }
-
-        .app-container { max-width: 480px; margin: 0 auto; position: relative; height: 100vh; background: #030308; box-shadow: 0 0 50px rgba(0,0,0,0.8); }
-        @media (min-width: 481px) {
-            .app-container { border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CORE 91 | Cosmic Quant Terminal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030308;--panel:rgba(13,16,28,0.72);--border:rgba(139,92,246,0.25);--purple:#8B5CF6;--blue:#06B6D4;--green:#10B981;--pink:#F43F5E;--yellow:#eab308;--text:#ffffff;--muted:#94a3b8}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden;height:100vh}
+.font-orbitron{font-family:'Orbitron',sans-serif}
+.font-mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.glass{background:var(--panel);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05)}
+::-webkit-scrollbar{width:0px}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px rgba(139,92,246,0.2);transform:scale(1)}50%{box-shadow:0 0 50px rgba(139,92,246,0.6);transform:scale(1.02)}}
+.core{animation:pulse 4s infinite ease-in-out;cursor:pointer}
+.tab{display:none;height:calc(100vh - 70px);overflow-y:auto;padding-bottom:30px}
+.tab.active{display:block;animation:fadeIn 0.3s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.nav{position:fixed;bottom:0;left:0;width:100%;height:70px;background:rgba(10,10,15,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:10px;gap:4px;cursor:pointer;transition:0.3s}
+.nav-item.active{color:var(--purple);text-shadow:0 0 10px rgba(139,92,246,0.5)}
+.btn{background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(6,182,212,0.15));border:1px solid var(--purple);color:white;font-family:'Orbitron',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:1px;transition:0.3s;text-align:center;border-radius:12px}
+.btn:active{background:linear-gradient(135deg,rgba(139,92,246,0.4),rgba(6,182,212,0.4));box-shadow:0 0 20px var(--purple)}
+.sig-long{background:rgba(16,185,129,0.15);color:var(--green);border:1px solid var(--green);box-shadow:0 0 20px rgba(16,185,129,0.2)}
+.sig-short{background:rgba(244,63,94,0.15);color:var(--pink);border:1px solid var(--pink);box-shadow:0 0 20px rgba(244,63,94,0.2)}
+.sig-wait{background:rgba(234,179,8,0.15);color:var(--yellow);border:1px solid var(--yellow);box-shadow:0 0 20px rgba(234,179,8,0.2)}
+.app{max-width:480px;margin:0 auto;position:relative;height:100vh}
+@media(min-width:481px){.app{border-left:1px solid var(--border);border-right:1px solid var(--border)}}
+.tumbler{display:flex;background:rgba(0,0,0,0.5);border-radius:20px;padding:2px;border:1px solid #333}
+.tumbler-btn{padding:4px 12px;border-radius:18px;font-size:10px;font-weight:bold;cursor:pointer;transition:0.3s}
+.active-demo{background:rgba(234,179,8,0.2);color:var(--yellow);border:1px solid var(--yellow)}
+.active-real{background:rgba(16,185,129,0.2);color:var(--green);border:1px solid var(--green)}
+</style>
 </head>
 <body>
+<canvas id="bg-canvas"></canvas>
+<div class="app">
+<div id="tab-home" class="tab active p-5">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h1 class="font-orbitron text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400" id="greeting">Добрый день, Трейдер</h1>
+<div class="flex items-center gap-2 mt-1"><div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div><span class="text-[10px] text-green-500 font-mono">BYBIT API: ONLINE</span></div>
+</div>
+<div class="tumbler">
+<div class="tumbler-btn active-demo" onclick="setMode('DEMO')">DEMO</div>
+<div class="tumbler-btn" onclick="setMode('REAL')">REAL</div>
+</div>
+</div>
+<div class="flex flex-col items-center my-6">
+<div class="w-52 h-52 rounded-full border border-purple-500/20 flex items-center justify-center relative core" onclick="scanCore()">
+<div class="absolute inset-0 rounded-full border border-dashed border-purple-500/40 animate-spin" style="animation-duration:10s"></div>
+<div class="absolute inset-3 rounded-full border-t-2 border-cyan-400 animate-spin" style="animation-duration:4s"></div>
+<div class="absolute inset-5 rounded-full border-b-2 border-purple-500 animate-spin" style="animation-duration:5s;animation-direction:reverse"></div>
+<div class="w-36 h-36 rounded-full bg-gradient-to-br from-purple-900/40 to-black flex flex-col items-center justify-center shadow-inner">
+<span class="font-orbitron text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-purple-400 drop-shadow-[0_0_15px_rgba(139,92,246,0.8)]">91</span>
+<span class="font-mono text-[9px] text-purple-300 tracking-widest mt-1">QUANT CORE</span>
+</div>
+</div>
+</div>
+<div class="glass p-4 mb-5 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-20 h-20 bg-purple-500/20 rounded-full blur-2xl"></div>
+<div class="flex justify-between items-center mb-1"><div class="text-[10px] text-gray-400 uppercase tracking-widest">Баланс: <span id="modeLabel" class="text-yellow-500">DEMO</span></div><button onclick="toggleBalanceEdit()" class="text-xs text-cyan-400 flex items-center gap-1"><i data-lucide="edit-3" class="w-3 h-3"></i></button></div>
+<div class="font-mono text-3xl font-bold text-white mb-1" id="balanceDisplay"><span id="demoBalance">10,000.00</span> <span class="text-sm text-gray-500">USDT</span></div>
+<div class="text-xs font-mono text-gray-400">PnL: <span id="totalPnl" class="text-green-400">+0.00$</span></div>
+<div id="balanceEditArea" class="hidden flex gap-2 mt-3"><input type="number" id="newBalanceInput" class="w-full bg-black/50 border border-purple-500 rounded-lg p-2 text-white font-mono text-sm outline-none" placeholder="Сумма USDT"><button onclick="saveBalance()" class="bg-purple-600 text-white px-4 rounded-lg font-bold text-sm">OK</button></div>
+</div>
+<div class="grid grid-cols-3 gap-2 mb-6" id="market-pulse"></div>
+<button class="btn w-full py-4" onclick="switchTab('terminal',document.querySelectorAll('.nav-item')[1])">ОТКРЫТЬ ТЕРМИНАЛ И АНАЛИЗ AI</button>
+</div>
 
-    <canvas id="stars-canvas"></canvas>
+<div id="tab-terminal" class="tab p-4">
+<div class="flex justify-between items-center mb-3">
+<select id="symbolSelect" class="bg-black/50 border border-gray-700 text-white rounded-lg px-2 py-1 text-xs font-mono outline-none" onchange="fetchData()">
+<option value="BTCUSDT">BTC/USDT</option><option value="ETHUSDT">ETH/USDT</option><option value="SOLUSDT">SOL/USDT</option><option value="TONUSDT">TON/USDT</option><option value="XRPUSDT">XRP/USDT</option><option value="DOGEUSDT">DOGE/USDT</option>
+</select>
+<div class="flex gap-1 text-[10px] font-mono bg-black/50 p-1 rounded-lg border border-gray-700" id="tf-container">
+<button onclick="setTimeframe('5',this)" class="px-2 py-1 rounded text-gray-400">5m</button>
+<button onclick="setTimeframe('15',this)" class="px-2 py-1 rounded bg-purple-600 text-white">15m</button>
+<button onclick="setTimeframe('60',this)" class="px-2 py-1 rounded text-gray-400">1h</button>
+<button onclick="setTimeframe('240',this)" class="px-2 py-1 rounded text-gray-400">4h</button>
+<button onclick="setTimeframe('D',this)" class="px-2 py-1 rounded text-gray-400">1D</button>
+</div>
+</div>
+<div class="flex justify-between items-center text-[10px] text-gray-500 mb-1 font-mono"><div>Обновление: <span id="countdown" class="text-cyan-400 font-bold">15</span>с</div><button onclick="fetchData()" class="text-purple-400 flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i></button></div>
+<div id="chart" class="w-full h-[220px] border border-gray-800 rounded-xl overflow-hidden mb-3 relative z-10"></div>
+<div id="aiSignal" class="sig-wait text-center py-3 rounded-xl font-orbitron font-bold text-sm mb-3 transition-all">⏳ ОЖИДАНИЕ / ФЛЭТ</div>
+<div class="grid grid-cols-2 gap-2 mb-3 font-mono text-xs">
+<div class="bg-black/40 p-2 rounded border border-gray-800">Вход: <span id="entryPrice" class="text-white font-bold float-right">--</span></div>
+<div class="bg-black/40 p-2 rounded border border-pink-900/50">SL: <span id="stopLoss" class="text-pink-500 font-bold float-right">--</span></div>
+<div class="bg-black/40 p-2 rounded border border-green-900/50">TP1: <span id="takeProfit" class="text-green-500 font-bold float-right">--</span></div>
+<div class="bg-black/40 p-2 rounded border border-green-900/50">TP2: <span id="takeProfit2" class="text-green-500 font-bold float-right">--</span></div>
+</div>
+<div class="grid grid-cols-4 gap-1 mb-3 text-center">
+<div class="bg-black/40 p-1 rounded border border-gray-800"><div class="text-[9px] text-gray-500">RSI</div><div class="font-mono text-xs" id="val-rsi">--</div></div>
+<div class="bg-black/40 p-1 rounded border border-gray-800"><div class="text-[9px] text-gray-500">MACD</div><div class="font-mono text-xs" id="val-macd">--</div></div>
+<div class="bg-black/40 p-1 rounded border border-gray-800"><div class="text-[9px] text-gray-500">EMA20</div><div class="font-mono text-xs" id="val-ema20">--</div></div>
+<div class="bg-black/40 p-1 rounded border border-gray-800"><div class="text-[9px] text-gray-500">ATR</div><div class="font-mono text-xs" id="val-atr">--</div></div>
+</div>
+<div class="bg-black/30 p-3 rounded-xl border border-gray-800 mb-4 text-[11px] text-gray-300 leading-relaxed" id="aiExplanation">Анализ рыночных данных...</div>
+<div class="flex gap-2 mb-2">
+<input type="number" id="tradeAmount" value="10" class="w-1/3 bg-black/50 border border-gray-700 text-white rounded-lg p-2 text-center font-mono text-sm outline-none" placeholder="Сумма">
+<button class="flex-1 border border-gray-700 text-gray-400 rounded-lg text-xs" onclick="setAmount(10)">10%</button>
+<button class="flex-1 border border-gray-700 text-gray-400 rounded-lg text-xs" onclick="setAmount(25)">25%</button>
+<button class="flex-1 border border-gray-700 text-gray-400 rounded-lg text-xs" onclick="setAmount(100)">MAX</button>
+</div>
+<div class="flex gap-2">
+<button class="btn flex-1 py-3 text-sm !border-[var(--green)] !text-[var(--green)]" onclick="openDemoTrade('LONG')">КУПИТЬ LONG</button>
+<button class="btn flex-1 py-3 text-sm !border-[var(--pink)] !text-[var(--pink)]" onclick="openDemoTrade('SHORT')">ПРОДАТЬ SHORT</button>
+</div>
+</div>
 
-    <div class="app-container">
-        <!-- ГЛАВНАЯ -->
-        <div id="view-home" class="tab-content active p-5">
-            <div class="flex justify-between items-center mb-6">
-                <div>
-                    <h1 class="font-orbitron text-xl font-bold" id="greeting">Добрый день, Трейдер</h1>
-                    <div class="flex items-center gap-2 mt-1">
-                        <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                        <span class="text-[10px] text-green-500 font-mono">BYBIT API: ONLINE</span>
-                    </div>
-                </div>
-                <div class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center border border-gray-600">
-                    <i data-lucide="user" class="text-gray-400 w-5 h-5"></i>
-                </div>
-            </div>
+<div id="tab-calc" class="tab p-5">
+<h2 class="font-orbitron text-lg mb-4 text-cyan-400">Риск-Калькулятор</h2>
+<div class="glass p-4 mb-4"><label class="text-xs text-gray-400">Баланс</label><input type="number" id="calcBalance" readonly class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-1 outline-none"></div>
+<div class="glass p-4 mb-4"><label class="text-xs text-gray-400">Риск (%)</label><input type="range" id="calcRiskRange" min="0.5" max="5" step="0.5" value="1" class="w-full accent-purple-500" oninput="updateRiskCalc()"><div class="text-right text-sm font-bold mt-1" id="calcRiskVal">1%</div></div>
+<div class="glass p-4 mb-4"><label class="text-xs text-gray-400">Плечо (x)</label><input type="range" id="calcLevRange" min="1" max="20" step="1" value="1" class="w-full accent-cyan-500" oninput="updateRiskCalc()"><div class="text-right text-sm font-bold mt-1" id="calcLevVal">1x</div></div>
+<div class="glass p-4 mb-6">
+<div class="flex justify-between items-center mb-2"><label class="text-xs text-gray-400">Entry / SL</label><button onclick="fillCalcFromTerminal()" class="text-[10px] bg-purple-900/50 px-2 py-1 rounded text-purple-300">Взять из Терминала</button></div>
+<input type="number" id="calcEntry" placeholder="Вход" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-1 outline-none mb-2 focus:border-cyan-400">
+<input type="number" id="calcSL" placeholder="Стоп" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-1 outline-none focus:border-cyan-400">
+</div>
+<div id="calcResult" class="hidden">
+<div class="glass p-4 mb-2 border-l-4 border-pink-500"><div class="text-[10px] text-gray-400 uppercase">Убыток по SL</div><div class="font-mono text-xl font-bold text-pink-500" id="resRisk">-$0.00</div></div>
+<div class="glass p-4 mb-2 border-l-4 border-cyan-400"><div class="text-[10px] text-gray-400 uppercase">Объем входа (USDT)</div><div class="font-mono text-xl font-bold text-cyan-400" id="resVol">0.00</div></div>
+<div class="glass p-4 mb-2 border-l-4 border-green-500"><div class="text-[10px] text-gray-400 uppercase">Кол-во монет</div><div class="font-mono text-xl font-bold text-green-500" id="resCoins">0.00</div></div>
+<div id="liqWarning" class="text-xs text-red-500 text-center mt-2 hidden">⚠️ Плечо слишком высокое! Ликвидация раньше Stop-Loss!</div>
+</div>
+</div>
 
-            <div class="flex flex-col items-center my-8">
-                <div class="w-48 h-48 rounded-full border border-purple-500/30 flex items-center justify-center relative core-91 cursor-pointer" onclick="refreshAllData()">
-                    <div class="absolute inset-0 rounded-full border-t-2 border-cyan-400 animate-spin" style="animation-duration: 3s;"></div>
-                    <div class="absolute inset-2 rounded-full border-b-2 border-purple-500 animate-spin" style="animation-duration: 4s; animation-direction: reverse;"></div>
-                    <div class="w-36 h-36 rounded-full bg-gradient-to-br from-purple-900/50 to-black flex items-center justify-center shadow-inner">
-                        <span class="font-orbitron text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-purple-400 drop-shadow-[0_0_15px_rgba(139,92,246,0.8)]">91</span>
-                    </div>
-                </div>
-                <p class="text-xs text-gray-500 mt-4 font-mono">Нажми для обновления данных</p>
-            </div>
+<div id="tab-journal" class="tab p-5">
+<h2 class="font-orbitron text-lg mb-4 text-green-400">Демо-Журнал</h2>
+<div class="grid grid-cols-3 gap-2 mb-4 text-center">
+<div class="glass p-2"><div class="text-[10px] text-gray-400">Сделок</div><div class="font-mono font-bold" id="statTotal">0</div></div>
+<div class="glass p-2"><div class="text-[10px] text-gray-400">Winrate</div><div class="font-mono font-bold text-green-400" id="statWin">0%</div></div>
+<div class="glass p-2"><div class="text-[10px] text-gray-400">PnL</div><div class="font-mono font-bold" id="statPnl">0$</div></div>
+</div>
+<div id="journalList" class="space-y-2"></div>
+</div>
 
-            <!-- БАЛАНС (ИСПРАВЛЕНО) -->
-            <div class="glass-panel p-4 mb-6">
-                <div class="flex justify-between items-center mb-2">
-                    <div class="text-[10px] text-gray-400 uppercase tracking-widest">Демо-депозит</div>
-                    <button onclick="toggleBalanceEdit()" class="text-xs text-cyan-400 flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3"></i> Изменить</button>
-                </div>
-                <div class="font-mono text-2xl font-bold text-white mb-2" id="balanceDisplay"><span id="demoBalance">10 000.00</span> <span class="text-sm text-gray-500">USDT</span></div>
-                
-                <!-- Поле редактирования баланса (скрыто по умолчанию) -->
-                <div id="balanceEditArea" class="hidden flex gap-2 mt-2">
-                    <input type="number" id="newBalanceInput" class="w-full bg-black/50 border border-purple-500 rounded-lg p-2 text-white font-mono text-sm outline-none" placeholder="Сумма USDT">
-                    <button onclick="saveBalance()" class="bg-purple-600 hover:bg-purple-500 text-white px-4 rounded-lg font-bold">OK</button>
-                </div>
-            </div>
+<div id="tab-academy" class="tab p-5">
+<h2 class="font-orbitron text-lg mb-4 text-purple-400">Академия 91</h2>
+<div class="glass mb-2 overflow-hidden"><div class="p-3 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)"><h3 class="font-bold text-xs">Перенос сигнала в Bybit</h3><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i></div><div class="px-3 pb-3 text-[11px] text-gray-400 leading-relaxed hidden">Открой Bybit -> выбери пару -> введи цену Entry -> поставь TP/SL как на сайте.</div></div>
+<div class="glass mb-2 overflow-hidden"><div class="p-3 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)"><h3 class="font-bold text-xs">Анатомия индикаторов</h3><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i></div><div class="px-3 pb-3 text-[11px] text-gray-400 leading-relaxed hidden"><b>EMA:</b> Тренд.<br><b>RSI:</b> Перекуп/перепрод.<br><b>MACD:</b> Импульс.<br><b>ATR:</b> Волатильность для стопа.</div></div>
+</div>
 
-            <h2 class="text-xs text-gray-400 mb-3 uppercase tracking-widest">Пульс рынка</h2>
-            <div class="grid grid-cols-2 gap-3 mb-6">
-                <div class="glass-panel p-3 cursor-pointer hover:border-purple-500 transition" onclick="goToTerminal('BTCUSDT')">
-                    <div class="flex justify-between text-xs mb-1"><span class="font-bold">BTC</span><span class="text-gray-500">USDT</span></div>
-                    <div class="font-mono text-lg font-bold" id="price-BTCUSDT">--</div>
-                    <div class="font-mono text-[10px] text-green-400" id="change-BTCUSDT">--%</div>
-                </div>
-                <div class="glass-panel p-3 cursor-pointer hover:border-purple-500 transition" onclick="goToTerminal('ETHUSDT')">
-                    <div class="flex justify-between text-xs mb-1"><span class="font-bold">ETH</span><span class="text-gray-500">USDT</span></div>
-                    <div class="font-mono text-lg font-bold" id="price-ETHUSDT">--</div>
-                    <div class="font-mono text-[10px] text-green-400" id="change-ETHUSDT">--%</div>
-                </div>
-                <div class="glass-panel p-3 cursor-pointer hover:border-purple-500 transition" onclick="goToTerminal('SOLUSDT')">
-                    <div class="flex justify-between text-xs mb-1"><span class="font-bold">SOL</span><span class="text-gray-500">USDT</span></div>
-                    <div class="font-mono text-lg font-bold" id="price-SOLUSDT">--</div>
-                    <div class="font-mono text-[10px] text-green-400" id="change-SOLUSDT">--%</div>
-                </div>
-                <div class="glass-panel p-3 cursor-pointer hover:border-purple-500 transition" onclick="goToTerminal('TONUSDT')">
-                    <div class="flex justify-between text-xs mb-1"><span class="font-bold">TON</span><span class="text-gray-500">USDT</span></div>
-                    <div class="font-mono text-lg font-bold" id="price-TONUSDT">--</div>
-                    <div class="font-mono text-[10px] text-green-400" id="change-TONUSDT">--%</div>
-                </div>
-            </div>
+<div class="nav">
+<div class="nav-item active" onclick="switchTab('home',this)"><i data-lucide="home" class="w-5 h-5"></i><span>Главная</span></div>
+<div class="nav-item" onclick="switchTab('terminal',this)"><i data-lucide="bar-chart-2" class="w-5 h-5"></i><span>Терминал</span></div>
+<div class="nav-item" onclick="switchTab('calc',this)"><i data-lucide="calculator" class="w-5 h-5"></i><span>Риск</span></div>
+<div class="nav-item" onclick="switchTab('journal',this)"><i data-lucide="list" class="w-5 h-5"></i><span>Журнал</span></div>
+<div class="nav-item" onclick="switchTab('academy',this)"><i data-lucide="book-open" class="w-5 h-5"></i><span>Академия</span></div>
+</div>
+</div>
 
-            <button class="btn-neon w-full py-4 rounded-xl" onclick="switchTab('terminal', document.querySelectorAll('.nav-item')[1])">ЗАПУСТИТЬ AI-АНАЛИЗ РЫНКА</button>
-        </div>
+<script>
+let chart,candleSeries,ema20Series,ema50Series,currentInterval='15',timeLeft=15,timerId,isDemoMode=true;
+let latestData={sig:'WAIT',entry:0,sl:0,tp1:0,tp2:0,conf:0,exp:'',rsi:0,macd:0,ema20:0,atr:0};
+let balanceDemo=parseFloat(localStorage.getItem('c91_bal_demo'))||10000;
+let balanceReal=parseFloat(localStorage.getItem('c91_bal_real'))||500;
 
-        <!-- ТЕРМИНАЛ -->
-        <div id="view-terminal" class="tab-content p-4">
-            <div class="flex justify-between items-center mb-4">
-                <select id="symbolSelect" class="bg-transparent border border-gray-700 text-white rounded-lg px-2 py-1 text-sm font-mono outline-none" onchange="fetchData()">
-                    <option value="BTCUSDT">BTC/USDT</option>
-                    <option value="ETHUSDT">ETH/USDT</option>
-                    <option value="SOLUSDT">SOL/USDT</option>
-                    <option value="TONUSDT">TON/USDT</option>
-                    <option value="XRPUSDT">XRP/USDT</option>
-                    <option value="DOGEUSDT">DOGE/USDT</option>
-                </select>
-                <div class="flex gap-2 text-xs font-mono bg-gray-900 p-1 rounded-lg" id="tf-container">
-                    <button onclick="setTimeframe('5', this)" class="px-2 py-1 rounded text-gray-400">5m</button>
-                    <button onclick="setTimeframe('15', this)" class="px-2 py-1 rounded bg-purple-600 text-white">15m</button>
-                    <button onclick="setTimeframe('60', this)" class="px-2 py-1 rounded text-gray-400">1h</button>
-                    <button onclick="setTimeframe('240', this)" class="px-2 py-1 rounded text-gray-400">4h</button>
-                    <button onclick="setTimeframe('D', this)" class="px-2 py-1 rounded text-gray-400">1D</button>
-                </div>
-            </div>
+window.onload=()=>{lucide.createIcons();initBg();initClock();updateBalUI();initChart();updateTickers();setInterval(updateTickers,5000);fetchData();};
 
-            <div class="flex justify-between items-center text-[10px] text-gray-500 mb-2 font-mono">
-                <div>Обновление: <span id="countdown" class="text-cyan-400 font-bold">20</span>с</div>
-                <button onclick="fetchData()" class="text-purple-400 flex items-center gap-1 hover:text-purple-300"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Сейчас</button>
-            </div>
+function initChart(){
+chart=LightweightCharts.createChart(document.getElementById('chart'),{
+layout:{background:{type:'solid',color:'transparent'},textColor:'#94a3b8'},
+grid:{vertLines:{color:'rgba(255,255,255,0.03)'},horzLines:{color:'rgba(255,255,255,0.03)'}},
+crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+rightPriceScale:{borderColor:'rgba(255,255,255,0.1)'},
+timeScale:{borderColor:'rgba(255,255,255,0.1)',timeVisible:true}
+});
+candleSeries=chart.addCandlestickSeries({upColor:'#10B981',downColor:'#F43F5E',borderVisible:false,wickUpColor:'#10B981',wickDownColor:'#F43F5E'});
+ema20Series=chart.addLineSeries({color:'#06B6D4',lineWidth:1,crosshairMarkerVisible:false});
+ema50Series=chart.addLineSeries({color:'#8B5CF6',lineWidth:1,crosshairMarkerVisible:false});
+new ResizeObserver(e=>{if(e[0].target.clientWidth)chart.applyOptions({width:e[0].target.clientWidth});}).observe(document.getElementById('chart'));
+}
 
-            <div id="chart" class="w-full h-[250px] border border-gray-800 rounded-xl overflow-hidden mb-4 relative"></div>
+function initBg(){
+const c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');let w,h,st=[];
+const rsz=()=>{w=c.width=innerWidth;h=c.height=innerHeight;st=Array.from({length:80},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5,s:Math.random()*0.5+0.1}));};
+const anim=()=>{ctx.clearRect(0,0,w,h);ctx.fillStyle="rgba(255,255,255,0.6)";st.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();s.y-=s.s;if(s.y<0)s.y=h});requestAnimationFrame(anim);};
+addEventListener('resize',rsz);rsz();anim();
+}
 
-            <div id="aiSignal" class="status-wait text-center py-3 rounded-xl font-orbitron font-bold text-lg mb-3 transition-all">⏳ ОЖИДАНИЕ / ФЛЭТ</div>
-            
-            <div class="mb-4">
-                <div class="flex justify-between text-[10px] text-gray-400 mb-1 font-mono">
-                    <span>Уверенность ИИ</span>
-                    <span id="aiConfidenceText">0%</span>
-                </div>
-                <div class="w-full bg-gray-800 rounded-full h-2">
-                    <div id="aiConfidenceBar" class="bg-gradient-to-r from-purple-500 to-cyan-400 h-2 rounded-full progress-bar" style="width: 0%"></div>
-                </div>
-            </div>
+function initClock(){const h=new Date().getHours();document.getElementById('greeting').innerText=h<12?"Доброе утро, Трейдер":h>=18?"Добрый вечер, Трейдер":"Добрый день, Трейдер";}
 
-            <div class="grid grid-cols-2 gap-2 mb-4 font-mono text-xs">
-                <div class="bg-gray-900/50 p-2 rounded border border-gray-800">Вход: <span id="entryPrice" class="text-white font-bold float-right">--</span></div>
-                <div class="bg-gray-900/50 p-2 rounded border border-pink-900/50">Stop-Loss: <span id="stopLoss" class="text-pink-500 font-bold float-right">--</span></div>
-                <div class="bg-gray-900/50 p-2 rounded border border-green-900/50">TP1 (1:2): <span id="takeProfit" class="text-green-500 font-bold float-right">--</span></div>
-                <div class="bg-gray-900/50 p-2 rounded border border-green-900/50">TP2 (1:3): <span id="takeProfit2" class="text-green-500 font-bold float-right">--</span></div>
-            </div>
+function switchTab(id,el){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.getElementById('tab-'+id).classList.add('active');
+if(el){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');}
+if(id==='calc')fillCalc();if(id==='journal')renderJournal();
+if(id==='terminal'&&chart)setTimeout(()=>chart.timeScale().fitContent(),100);
+}
 
-            <div class="bg-gray-900/30 p-3 rounded-xl border border-gray-800 mb-4">
-                <div class="text-[10px] text-purple-400 font-bold mb-1 uppercase">Почему ИИ принял решение:</div>
-                <div id="aiExplanation" class="text-xs text-gray-300 leading-relaxed">Анализ данных...</div>
-            </div>
+function setMode(m){
+isDemoMode=(m==='DEMO');
+document.querySelectorAll('.tumbler-btn').forEach(b=>{b.className='tumbler-btn';if(b.innerText===m)b.classList.add(isDemoMode?'active-demo':'active-real');});
+document.getElementById('modeLabel').innerText=m;
+document.getElementById('modeLabel').className=isDemoMode?'text-yellow-500':'text-green-500';
+updateBalUI();
+}
 
-            <button class="btn-neon w-full py-3 rounded-xl mb-4" onclick="openDemoTrade()">Открыть демо-сделку по сигналу</button>
-        </div>
+function updateBalUI(){
+const b=isDemoMode?balanceDemo:balanceReal;
+document.getElementById('demoBalance').innerText=b.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+document.getElementById('calcBalance').value=b;updateStats();
+}
 
-        <!-- КАЛЬКУЛЯТОР -->
-        <div id="view-calc" class="tab-content p-5">
-            <h2 class="font-orbitron text-xl mb-6 text-cyan-400">Управление капиталом</h2>
-            
-            <div class="glass-panel p-4 mb-4">
-                <label class="text-xs text-gray-400">Текущий баланс (USDT)</label>
-                <input type="number" id="calcBalance" value="10000" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-xl py-2 outline-none focus:border-cyan-400 transition">
-            </div>
-            
-            <div class="glass-panel p-4 mb-4">
-                <label class="text-xs text-gray-400">Риск на сделку (%)</label>
-                <input type="number" id="calcRisk" value="1" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-xl py-2 outline-none focus:border-cyan-400 transition">
-            </div>
+function toggleBalanceEdit(){
+const a=document.getElementById('balanceEditArea'),d=document.getElementById('balanceDisplay');
+if(a.classList.contains('hidden')){a.classList.remove('hidden');d.classList.add('hidden');document.getElementById('newBalanceInput').value=isDemoMode?balanceDemo:balanceReal;}
+else{a.classList.add('hidden');d.classList.remove('hidden');}
+}
 
-            <div class="glass-panel p-4 mb-6">
-                <div class="flex justify-between items-center mb-2">
-                    <label class="text-xs text-gray-400">Цена входа и Stop-Loss</label>
-                    <button onclick="fillCalcFromTerminal()" class="text-[10px] bg-purple-900/50 px-2 py-1 rounded text-purple-300">Из терминала</button>
-                </div>
-                <input type="number" id="calcEntry" placeholder="Цена входа" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-2 outline-none mb-2 focus:border-cyan-400 transition">
-                <input type="number" id="calcSL" placeholder="Stop-Loss" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-2 outline-none focus:border-cyan-400 transition">
-            </div>
+function saveBalance(){
+const v=parseFloat(document.getElementById('newBalanceInput').value);
+if(!isNaN(v)&&v>=0){if(isDemoMode){balanceDemo=v;localStorage.setItem('c91_bal_demo',v)}else{balanceReal=v;localStorage.setItem('c91_bal_real',v)}updateBalUI();}
+toggleBalanceEdit();
+}
 
-            <button class="btn-neon w-full py-4 rounded-xl mb-6" onclick="calculatePosition()">РАССЧИТАТЬ ПОЗИЦИЮ</button>
+function setTimeframe(i,b){
+document.querySelectorAll('#tf-container button').forEach(x=>{x.classList.remove('bg-purple-600','text-white');x.classList.add('text-gray-400');});
+b.classList.remove('text-gray-400');b.classList.add('bg-purple-600','text-white');currentInterval=i;fetchData();
+}
 
-            <div id="calcResult" class="hidden">
-                <div class="glass-panel p-4 mb-3 border-l-4 border-pink-500">
-                    <div class="text-[10px] text-gray-400 uppercase">Максимальный убыток</div>
-                    <div class="font-mono text-2xl font-bold text-pink-500">-<span id="resRiskUsdt">0</span> USDT</div>
-                </div>
-                <div class="glass-panel p-4 mb-3 border-l-4 border-cyan-400">
-                    <div class="text-[10px] text-gray-400 uppercase">Необходимый объем</div>
-                    <div class="font-mono text-2xl font-bold text-cyan-400"><span id="resVolumeUsdt">0</span> USDT</div>
-                </div>
-                <div class="text-center text-xs text-gray-500 font-mono">Количество монет: <span id="resVolumeCoins">0</span></div>
-            </div>
-        </div>
-
-        <!-- ЖУРНАЛ -->
-        <div id="view-journal" class="tab-content p-5">
-            <h2 class="font-orbitron text-xl mb-4 text-green-400">Журнал сделок</h2>
-            <div id="journalList" class="space-y-3">
-                <div class="text-center text-gray-500 text-sm mt-10">Журнал пуст. Откройте сделку в Терминале.</div>
-            </div>
-        </div>
-
-        <!-- АКАДЕМИЯ -->
-        <div id="view-academy" class="tab-content p-5">
-            <h2 class="font-orbitron text-xl mb-6 text-purple-400">Академия 91</h2>
-            
-            <div class="glass-panel mb-3 overflow-hidden">
-                <div class="p-4 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)">
-                    <h3 class="font-bold text-sm">Как работать с терминалом</h3>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i>
-                </div>
-                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed hidden">
-                    Выбери монету и таймфрейм. Смотри на вердикт ИИ. Если LONG - жми «Открыть демо-сделку». Выставляй SL и TP1 как показано на панели. Всегда рискуй не более 1-2% от депо.
-                </div>
-            </div>
-
-            <div class="glass-panel mb-3 overflow-hidden">
-                <div class="p-4 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)">
-                    <h3 class="font-bold text-sm">Расшифровка индикаторов</h3>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i>
-                </div>
-                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed hidden">
-                    <b>EMA 20 (голубая):</b> Быстрая средняя.<br>
-                    <b>EMA 50 (фиолетовая):</b> Медленная средняя.<br>
-                    <b>RSI:</b> Показывает перекупленность (>70) или перепроданность (<30).<br>
-                    <b>ATR:</b> Волатильность. Помогает ставить стопы.
-                </div>
-            </div>
-        </div>
-
-        <!-- Нижняя навигация -->
-        <div class="bottom-nav">
-            <div class="nav-item active" onclick="switchTab('home', this)"><i data-lucide="home" class="w-6 h-6"></i><span>Главная</span></div>
-            <div class="nav-item" onclick="switchTab('terminal', this)"><i data-lucide="bar-chart-2" class="w-6 h-6"></i><span>Терминал</span></div>
-            <div class="nav-item" onclick="switchTab('calc', this)"><i data-lucide="calculator" class="w-6 h-6"></i><span>Риск</span></div>
-            <div class="nav-item" onclick="switchTab('journal', this)"><i data-lucide="list" class="w-6 h-6"></i><span>Журнал</span></div>
-            <div class="nav-item" onclick="switchTab('academy', this)"><i data-lucide="book-open" class="w-6 h-6"></i><span>Академия</span></div>
-        </div>
-    </div>
-
-    <script>
-        lucide.createIcons();
-
-        // --- ЗВЕЗДНЫЙ ФОН ---
-        const canvas = document.getElementById('stars-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height, stars = [];
-        function initStars() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            stars = [];
-            for (let i = 0; i < 100; i++) {
-                stars.push({ x: Math.random() * width, y: Math.random() * height, radius: Math.random() * 1.5, speed: Math.random() * 0.5 + 0.1 });
-            }
-        }
-        function animateStars() {
-                        ctx.clearRect(0, 0, width, height);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
-            stars.forEach(star => {
-                ctx.beginPath(); ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2); ctx.fill();
-                star.y -= star.speed; if (star.y < 0) star.y = height;
-            });
-            requestAnimationFrame(animateStars);
-        }
-        window.addEventListener('resize', initStars); initStars(); animateStars();
-
-        // --- НАВИГАЦИЯ ---
-        function switchTab(tabId, el) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.getElementById('view-' + tabId).classList.add('active');
-            if (el) {
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                el.classList.add('active');
-            }
-            if (tabId === 'calc') fillCalcFromTerminal();
-            if (tabId === 'journal') renderJournal();
-        }
-
-        function goToTerminal(symbol) {
-            document.getElementById('symbolSelect').value = symbol;
-            switchTab('terminal', document.querySelectorAll('.nav-item')[1]);
-            fetchData();
-        }
-
-        const hour = new Date().getHours();
-        let greeting = "Добрый день, Трейдер";
-        if (hour < 12) greeting = "Доброе утро, Трейдер";
-        else if (hour >= 18) greeting = "Добрый вечер, Трейдер";
-        document.getElementById('greeting').innerText = greeting;
-
-        // --- БАЛАНС ---
-        let balance = parseFloat(localStorage.getItem('club91_balance')) || 10000;
-        
-        function updateBalanceUI() {
-            document.getElementById('demoBalance').innerText = balance.toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-            document.getElementById('calcBalance').value = balance;
-        }
-        updateBalanceUI();
-
-        function toggleBalanceEdit() {
-            const area = document.getElementById('balanceEditArea');
-            const display = document.getElementById('balanceDisplay');
-            if (area.classList.contains('hidden')) {
-                area.classList.remove('hidden');
-                display.classList.add('hidden');
-                document.getElementById('newBalanceInput').value = balance;
-            } else {
-                area.classList.add('hidden');
-                display.classList.remove('hidden');
-            }
-        }
-
-        function saveBalance() {
-            const newBal = parseFloat(document.getElementById('newBalanceInput').value);
-            if (!isNaN(newBal) && newBal >= 0) {
-                balance = newBal;
-                localStorage.setItem('club91_balance', balance);
-                updateBalanceUI();
-            }
-            toggleBalanceEdit();
-        }
-
-        // --- ГРАФИК ---
-        const chartContainer = document.getElementById('chart');
-        const chart = LightweightCharts.createChart(chartContainer, {
-            layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#94a3b8' },
-            grid: { vertLines: { color: 'rgba(255, 255, 255, 0.03)' }, horzLines: { color: 'rgba(255, 255, 255, 0.03)' } },
-            crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-            rightPriceScale: { borderColor: 'rgba(255, 255, 255, 0.1)' },
-            timeScale: { borderColor: 'rgba(255, 255, 255, 0.1)', timeVisible: true },
-        });
-
-        const candleSeries = chart.addCandlestickSeries({ upColor: '#10B981', downColor: '#F43F5E', borderVisible: false, wickUpColor: '#10B981', wickDownColor: '#F43F5E' });
-        const ema20Series = chart.addLineSeries({ color: '#06B6D4', lineWidth: 1, crosshairMarkerVisible: false });
-        const ema50Series = chart.addLineSeries({ color: '#8B5CF6', lineWidth: 1, crosshairMarkerVisible: false });
-
-        let currentInterval = '15';
-        let latestData = { signal: 'WAIT', entry: 0, sl: 0, tp1: 0, tp2: 0, confidence: 0, explanation: '' };
-
-        function setTimeframe(interval, btn) {
-            document.querySelectorAll('#tf-container button').forEach(b => { b.classList.remove('bg-purple-600', 'text-white'); b.classList.add('text-gray-400'); });
-            btn.classList.remove('text-gray-400'); btn.classList.add('bg-purple-600', 'text-white');
-            currentInterval = interval;
-            fetchData();
-        }
-
-        function calculateEMA(prices, period) {
-            const k = 2 / (period + 1); let emaArray = [prices[0]];
-            for (let i = 1; i < prices.length; i++) emaArray.push(prices[i] * k + emaArray[i - 1] * (1 - k));
-            return emaArray;
-        }
-        function calculateRSI(prices, period = 14) {
-            let gains = 0, losses = 0;
-            for (let i = 1; i <= period; i++) {
-                const diff = prices[i] - prices[i - 1];
-                if (diff >= 0) gains += diff; else losses -= diff;
-            }
-            let avgGain = gains / period, avgLoss = losses / period;
-            let rs = avgGain / (avgLoss === 0 ? 0.0001 : avgLoss);
-            return 100 - (100 / (1 + rs));
-        }
-        function calculateATR(candles, period = 14) {
-            let trSum = 0;
-            for (let i = candles.length - period; i < candles.length; i++) {
-                const high = candles[i].high, low = candles[i].low, prevClose = candles[i-1].close;
-                const tr = Math.max(high - low, Math.abs(high - prevClose), Math.abs(low - prevClose));
-                trSum += tr;
-            }
-            return trSum / period;
-        }
-
-        function generateMockCandles() {
-            let mock = [];
-            let price = 50000;
-            let time = Math.floor(Date.now() / 1000) - (150 * 900);
-            for (let i = 0; i < 150; i++) {
-                const open = price;
-                const close = price + (Math.random() - 0.5) * 500;
-                const high = Math.max(open, close) + Math.random() * 100;
-                const low = Math.min(open, close) - Math.random() * 100;
-                mock.push({ time: time, open: open, high: high, low: low, close: close });
-                price = close;
-                time += 900; 
-            }
-            return mock;
-        }
+const ema=(c,p)=>{const k=2/(p+1);return c.reduce((a,v,i)=>i?a.concat(v*k+a[i-1]*(1-k)):a,[c[0]]);};
+const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?g+=d:l-=d;}let rs=(g/p)/((l/p)|| (l/p)||0.0001); return 100 - (100 / (1 + rs)); };
+        const atr = (k,p=14) => { let s=0; for(let i=k.length-p;i<k.length;i++){const h=k[i].high,l=k[i].low,pc=k[i-1].close;s+=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc));} return s/p; };
+        const macdCalc = (c) => { const e12=ema(c,12), e26=ema(c,26); const m=e12.map((v,i)=>v-e26[i]); return m[m.length-1]; };
 
         async function fetchData() {
-            const symbol = document.getElementById('symbolSelect').value;
+            const sym = document.getElementById('symbolSelect').value;
             try {
-                const url = `https://api.bybit.com/v5/market/kline?category=spot&symbol=${symbol}&interval=${currentInterval}&limit=150`;
-                const response = await fetch(url);
-                const data = await response.json();
-
-                if (data.retCode === 0 && data.result.list.length > 0) {
-                    const rawCandles = data.result.list.reverse(); 
-                    const candles = rawCandles.map(item => ({
-                        time: Math.floor(Number(item[0]) / 1000),
-                        open: parseFloat(item[1]), high: parseFloat(item[2]),
-                        low: parseFloat(item[3]), close: parseFloat(item[4]),
-                    }));
-                    processCandles(candles);
-                } else {
-                    throw new Error("API Error");
-                }
-            } catch (error) {
-                processCandles(generateMockCandles());
-            }
-            resetCountdown();
+                const r = await fetch(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${sym}&interval=${currentInterval}&limit=150`);
+                const d = await r.json();
+                if (d.retCode === 0 && d.result.list.length > 0) {
+                    const c = d.result.list.reverse().map(i => ({time: Math.floor(Number(i[0])/1000), open: parseFloat(i[1]), high: parseFloat(i[2]), low: parseFloat(i[3]), close: parseFloat(i[4])}));
+                    process(c);
+                } else throw new Error();
+            } catch { process(mock()); }
+            resetTimer();
         }
 
-        function processCandles(candles) {
-            candleSeries.setData(candles);
-            const closes = candles.map(c => c.close);
-            const ema20 = calculateEMA(closes, 20);
-            const ema50 = calculateEMA(closes, 50);
-            const rsi = calculateRSI(closes);
-            const atr = calculateATR(candles);
-
-            ema20Series.setData(candles.map((c, i) => ({ time: c.time, value: ema20[i] })));
-            ema50Series.setData(candles.map((c, i) => ({ time: c.time, value: ema50[i] })));
-
-            const lastPrice = closes[closes.length - 1];
-            const lastEma20 = ema20[ema20.length - 1];
-            const lastEma50 = ema50[ema50.length - 1];
-
-            let signal = 'WAIT', confidence = 0, explanation = '';
-
-            if (lastEma20 > lastEma50 && lastPrice > lastEma20 && rsi < 70) {
-                signal = 'LONG'; confidence = 75 + (rsi < 60 ? 15 : 0);
-                explanation = `Цена выше EMA 50. EMA 20 смотрит вверх. RSI = ${rsi.toFixed(1)} — здоровый тренд.`;
-            } else if (lastEma20 < lastEma50 && lastPrice < lastEma20 && rsi > 30) {
-                signal = 'SHORT'; confidence = 75 + (rsi > 40 ? 15 : 0);
-                explanation = `Цена ниже EMA 50. EMA 20 смотрит вниз. RSI = ${rsi.toFixed(1)} — слабость рынка.`;
-            } else {
-                signal = 'WAIT'; confidence = 50;
-                explanation = `Флэт или зона перекупленности. RSI = ${rsi.toFixed(1)}. Ждем тренд.`;
-            }
-
-            const slDistance = atr * 1.5;
-            let sl, tp1, tp2;
-            if (signal === 'LONG') {
-                sl = lastPrice - slDistance; tp1 = lastPrice + (slDistance * 2); tp2 = lastPrice + (slDistance * 3);
-            } else if (signal === 'SHORT') {
-                sl = lastPrice + slDistance; tp1 = lastPrice - (slDistance * 2); tp2 = lastPrice - (slDistance * 3);
-            } else {
-                sl = lastPrice - slDistance; tp1 = lastPrice + slDistance; tp2 = lastPrice + (slDistance * 2);
-            }
-
-            latestData = { signal, entry: lastPrice, sl, tp1, tp2, confidence, explanation };
-            updateTerminalUI(signal, confidence, lastPrice, sl, tp1, tp2, explanation);
+        function mock() {
+            let m=[], p=50000, t=Math.floor(Date.now()/1000)-(150*900);
+            for(let i=0;i<150;i++){const o=p,cl=p+(Math.random()-0.5)*500,h=Math.max(o,cl)+Math.random()*100,l=Math.min(o,cl)-Math.random()*100;m.push({time:t,open:o,high:h,low:l,close:cl});p=cl;t+=900;}
+            return m;
         }
 
-        function updateTerminalUI(signal, confidence, entry, sl, tp1, tp2, explanation) {
-            const signalEl = document.getElementById('aiSignal');
-            signalEl.className = 'text-center py-3 rounded-xl font-orbitron font-bold text-lg mb-3 transition-all ' + 
-                (signal === 'LONG' ? 'status-long' : signal === 'SHORT' ? 'status-short' : 'status-wait');
-            signalEl.innerText = signal === 'LONG' ? '🚀 ПОКУПКА (LONG)' : signal === 'SHORT' ? '🔻 ПРОДАЖА (SHORT)' : '⏳ ОЖИДАНИЕ / ФЛЭТ';
-
-            document.getElementById('aiConfidenceBar').style.width = confidence + '%';
-            document.getElementById('aiConfidenceText').innerText = confidence + '%';
-            document.getElementById('entryPrice').innerText = entry.toFixed(4);
-            document.getElementById('stopLoss').innerText = sl.toFixed(4);
-            document.getElementById('takeProfit').innerText = tp1.toFixed(4);
-            document.getElementById('takeProfit2').innerText = tp2.toFixed(4);
-            document.getElementById('aiExplanation').innerText = explanation;
-        }
-
-        let timeLeft = 20, timerId;
-        function resetCountdown() {
-            clearInterval(timerId); timeLeft = 20; document.getElementById('countdown').innerText = timeLeft;
-            timerId = setInterval(() => {
-                timeLeft--; document.getElementById('countdown').innerText = timeLeft;
-                if (timeLeft <= 0) fetchData();
-            }, 1000);
-        }
-
-        function fillCalcFromTerminal() {
-            document.getElementById('calcEntry').value = latestData.entry.toFixed(4);
-            document.getElementById('calcSL').value = latestData.sl.toFixed(4);
-        }
-
-        function calculatePosition() {
-            const bal = parseFloat(document.getElementById('calcBalance').value);
-            const riskPct = parseFloat(document.getElementById('calcRisk').value);
-            const entry = parseFloat(document.getElementById('calcEntry').value);
-            const sl = parseFloat(document.getElementById('calcSL').value);
-
-            if (!bal || !entry || !sl || entry === sl) return alert("Введите корректные данные");
-
-            const riskAmount = bal * (riskPct / 100);
-            const slDiff = Math.abs(entry - sl);
-            const posCoins = riskAmount / slDiff;
-            const posUsdt = posCoins * entry;
-
-            document.getElementById('calcResult').classList.remove('hidden');
-            document.getElementById('resRiskUsdt').innerText = riskAmount.toFixed(2);
-            document.getElementById('resVolumeUsdt').innerText = posUsdt.toFixed(2);
-            document.getElementById('resVolumeCoins').innerText = posCoins.toFixed(4);
-        }
-
-        function openDemoTrade() {
-            let type = latestData.signal;
-            if (type === 'WAIT') type = 'LONG'; 
+        function process(c) {
+            candleSeries.setData(c); const cl = c.map(x => x.close);
+            const e20 = ema(cl,20), e50 = ema(cl,50), r = rsi(cl), a = atr(c), m = macdCalc(cl);
+            ema20Series.setData(c.map((x,i) => ({time:x.time,value:e20[i]}))); ema50Series.setData(c.map((x,i) => ({time:x.time,value:e50[i]})));
             
-            const trade = {
-                id: Date.now(), type: type, entry: latestData.entry, sl: latestData.sl,
-                date: new Date().toLocaleString(), result: 'OPEN'
-            };
+            const lp = cl[cl.length-1], l20 = e20[e20.length-1], l50 = e50[e50.length-1];
+            let sig = 'WAIT', conf = 50, exp = `Флэт. RSI: ${r.toFixed(1)}`;
+            
+            if (l20 > l50 && lp > l20 && r < 70) { sig='LONG'; conf=85; exp=`Тренд вверх. EMA20 > EMA50. RSI: ${r.toFixed(1)}.`; }
+            else if (l20 < l50 && lp < l20 && r > 30) { sig='SHORT'; conf=85; exp=`Тренд вниз. EMA20 < EMA50. RSI: ${r.toFixed(1)}.`; }
 
-            let journal = JSON.parse(localStorage.getItem('club91_journal')) || [];
-            journal.push(trade);
-            localStorage.setItem('club91_journal', JSON.stringify(journal));
+            const dist = a * 1.5; let sl, tp1, tp2;
+            if(sig==='LONG'){sl=lp-dist;tp1=lp+dist*2;tp2=lp+dist*3;} else if(sig==='SHORT'){sl=lp+dist;tp1=lp-dist*2;tp2=lp-dist*3;} else {sl=lp-dist;tp1=lp+dist;tp2=lp+dist*2;}
 
-            alert(`Демо-сделка ${trade.type} открыта по цене ${trade.entry.toFixed(4)}`);
-            switchTab('journal', document.querySelectorAll('.nav-item')[3]);
+            latestData = {sig, entry: lp, sl, tp1, tp2, conf, exp, rsi: r, macd: m, ema20: l20, atr: a};
+            updateUI();
+        }
+
+        function updateUI() {
+            const el = document.getElementById('aiSignal');
+            el.className = 'text-center py-3 rounded-xl font-orbitron font-bold text-sm mb-3 ' + (latestData.sig==='LONG'?'sig-long':latestData.sig==='SHORT'?'sig-short':'sig-wait');
+            el.innerText = latestData.sig==='LONG'?'🚀 ПОКУПКА (LONG)':latestData.sig==='SHORT'?'🔻 ПРОДАЖА (SHORT)':'⏳ ОЖИДАНИЕ';
+            
+            ['entryPrice','stopLoss','takeProfit','takeProfit2'].forEach((id,i) => document.getElementById(id).innerText = [latestData.entry,latestData.sl,latestData.tp1,latestData.tp2][i].toFixed(4));
+            document.getElementById('val-rsi').innerText = latestData.rsi.toFixed(1);
+            document.getElementById('val-macd').innerText = latestData.macd.toFixed(2);
+            document.getElementById('val-ema20').innerText = latestData.ema20.toFixed(2);
+            document.getElementById('val-atr').innerText = latestData.atr.toFixed(2);
+            document.getElementById('aiExplanation').innerText = latestData.exp;
+        }
+
+        function resetTimer() {
+            clearInterval(timerId); timeLeft = 15; document.getElementById('countdown').innerText = timeLeft;
+            timerId = setInterval(() => { timeLeft--; document.getElementById('countdown').innerText = timeLeft; if(timeLeft<=0) fetchData(); }, 1000);
+        }
+
+        // --- КАЛЬКУЛЯТОР ---
+        function fillCalc() { document.getElementById('calcEntry').value = latestData.entry.toFixed(4); document.getElementById('calcSL').value = latestData.sl.toFixed(4); updateRiskCalc(); }
+        function updateRiskCalc() {
+            const bal = parseFloat(document.getElementById('calcBalance').value)||0, risk = parseFloat(document.getElementById('calcRiskRange').value), lev = parseFloat(document.getElementById('calcLevRange').value);
+            const en = parseFloat(document.getElementById('calcEntry').value), sl = parseFloat(document.getElementById('calcSL').value);
+            document.getElementById('calcRiskVal').innerText = risk+'%'; document.getElementById('calcLevVal').innerText = lev+'x';
+            
+            if (!en || !sl || en === sl) { document.getElementById('calcResult').classList.add('hidden'); return; }
+            const riskAmt = bal * (risk/100), diff = Math.abs(en-sl), coins = riskAmt/diff, vol = coins*en;
+            
+            document.getElementById('calcResult').classList.remove('hidden');
+            document.getElementById('resRisk').innerText = `-$${riskAmt.toFixed(2)}`;
+            document.getElementById('resVol').innerText = `${vol.toFixed(2)}`;
+            document.getElementById('resCoins').innerText = `${coins.toFixed(4)}`;
+            
+            const liq = (en * (1 - 1/lev)); 
+            const warn = document.getElementById('liqWarning');
+            if ((latestData.sig==='LONG' && liq > sl) || (latestData.sig==='SHORT' && liq < sl)) warn.classList.remove('hidden'); else warn.classList.add('hidden');
+        }
+
+        // --- ЖУРНАЛ ---
+        function openDemoTrade(type) {
+            const amt = parseFloat(document.getElementById('tradeAmount').value)||10;
+            const t = { id: Date.now(), type, entry: latestData.entry, sl: latestData.sl, amt, date: new Date().toLocaleString(), res: 'OPEN' };
+            let j = JSON.parse(localStorage.getItem('c91_journal'))||[]; j.push(t); localStorage.setItem('c91_journal', JSON.stringify(j));
+            alert(`Сделка ${type} открыта на $${amt}`); switchTab('journal', document.querySelectorAll('.nav-item')[3]);
         }
 
         function renderJournal() {
-            const list = document.getElementById('journalList');
-            let journal = JSON.parse(localStorage.getItem('club91_journal')) || [];
-            if (journal.length === 0) {
-                list.innerHTML = '<div class="text-center text-gray-500 text-sm mt-10">Журнал пуст. Откройте сделку в Терминале.</div>';
-                return;
-            }
-            list.innerHTML = journal.reverse().map(t => `
-                <div class="glass-panel p-3 border-l-4 ${t.type === 'LONG' ? 'border-green-500' : 'border-pink-500'} flex justify-between items-center mb-2">
-                    <div>
-                        <div class="font-bold font-orbitron text-sm ${t.type === 'LONG' ? 'text-green-500' : 'text-pink-500'}">${t.type}</div>
-                        <div class="text-[10px] text-gray-500 font-mono mt-1">${t.date}</div>
-                        <div class="text-xs mt-1">Вход: <span class="font-mono text-white">${t.entry.toFixed(4)}</span></div>
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        ${t.result === 'OPEN' ? `
-                            <button class="bg-green-900/50 border border-green-500 text-green-400 text-xs px-2 py-1 rounded" onclick="closeTrade(${t.id}, 'WIN')">WIN</button>
-                            <button class="bg-pink-900/50 border border-pink-500 text-pink-400 text-xs px-2 py-1 rounded" onclick="closeTrade(${t.id}, 'LOSS')">LOSS</button>
-                        ` : `<div class="text-sm font-bold ${t.result === 'WIN' ? 'text-green-500' : 'text-pink-500'}">${t.result}</div>`}
-                    </div>
-                </div>
-            `).join('');
+            const l = document.getElementById('journalList'); let j = JSON.parse(localStorage.getItem('c91_journal'))||[];
+            if(!j.length) { l.innerHTML='<div class="text-center text-gray-500 text-sm mt-10">Журнал пуст</div>'; return; }
+            l.innerHTML = j.reverse().map(t=>`<div class="glass p-3 border-l-4 ${t.type==='LONG'?'border-green-500':'border-pink-500'} flex justify-between items-center mb-2"><div><div class="font-bold text-sm ${t.type==='LONG'?'text-green-500':'text-pink-500'}">${t.type} $${t.amt}</div><div class="text-[10px] text-gray-500 font-mono">${t.date}</div><div class="text-xs">Вход: ${t.entry.toFixed(4)}</div></div><div class="flex flex-col gap-1">${t.res==='OPEN'?`<button class="bg-green-900/50 text-green-400 text-xs px-2 py-1 rounded" onclick="closeTrade(${t.id},'WIN')">WIN</button><button class="bg-pink-900/50 text-pink-400 text-xs px-2 py-1 rounded" onclick="closeTrade(${t.id},'LOSS')">LOSS</button>`:`<div class="font-bold ${t.res==='WIN'?'text-green-500':'text-pink-500'}">${t.res}</div>`}</div></div>`).join('');
+            updateStats();
         }
 
-        function closeTrade(id, result) {
-            let journal = JSON.parse(localStorage.getItem('club91_journal')) || [];
-            const index = journal.findIndex(t => t.id === id);
-            if (index !== -1) {
-                journal[index].result = result;
-                localStorage.setItem('club91_journal', JSON.stringify(journal));
-                renderJournal();
-            }
+        function closeTrade(id, res) {
+            let j = JSON.parse(localStorage.getItem('c91_journal'))||[]; const i = j.findIndex(x=>x.id===id);
+            if(i!==-1){ j[i].res=res; localStorage.setItem('c91_journal',JSON.stringify(j)); renderJournal(); }
+        }
+
+        function updateStats() {
+            let j = JSON.parse(localStorage.getItem('c91_journal'))||[]; const c = j.filter(x=>x.res!=='OPEN'); const w = c.filter(x=>x.res==='WIN').length;
+            const pnl = c.reduce((a,x)=>a+(x.res==='WIN'?x.amt:-x.amt),0);
+            document.getElementById('statTotal').innerText = c.length; document.getElementById('statWin').innerText = c.length?Math.round(w/c.length*100)+'%':'0%';
+            document.getElementById('statPnl').innerText = (pnl>=0?'+':'')+pnl.toFixed(2)+'$'; document.getElementById('statPnl').className = `font-mono font-bold ${pnl>=0?'text-green-400':'text-pink-400'}`;
+            document.getElementById('totalPnl').innerText = (pnl>=0?'+':'')+pnl.toFixed(2)+'$'; document.getElementById('totalPnl').className = pnl>=0?'text-green-400':'text-pink-400';
         }
 
         function toggleAccordion(el) {
-            const content = el.nextElementSibling;
-            const icon = el.querySelector('i');
-            if (content.classList.contains('hidden')) {
-                content.classList.remove('hidden'); icon.style.transform = 'rotate(180deg)';
-            } else {
-                content.classList.add('hidden'); icon.style.transform = 'rotate(0deg)';
-            }
+            const c = el.nextElementSibling, i = el.querySelector('i');
+            if(c.classList.contains('hidden')){c.classList.remove('hidden');i.style.transform='rotate(180deg)'}else{c.classList.add('hidden');i.style.transform='rotate(0deg)'}
         }
 
-        async function updateMiniTickers() {
+        async function updateTickers() {
+            const cont = document.getElementById('market-pulse');
+            if(!cont.children.length) ['BTCUSDT','ETHUSDT','SOLUSDT','TONUSDT','XRPUSDT','DOGEUSDT'].forEach(s=>cont.innerHTML+=`<div class="glass p-2 cursor-pointer" onclick="switchTab('terminal',document.querySelectorAll('.nav-item')[1]);document.getElementById('symbolSelect').value='${s}';fetchData()"><div class="text-[10px] font-bold">${s.replace('USDT','')}</div><div class="font-mono text-sm" id="p-${s}">--</div><div class="font-mono text-[9px]" id="c-${s}">--%</div></div>`);
             try {
-                const res = await fetch('https://api.bybit.com/v5/market/tickers?category=spot');
-                const data = await res.json();
-                if (data.retCode === 0) {
-                    const tickers = data.result.list;
-                    ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'TONUSDT'].forEach(sym => {
-                        const t = tickers.find(x => x.symbol === sym);
-                        if (t) {
-                            const price = parseFloat(t.lastPrice).toFixed(2);
-                            const change = parseFloat(t.price24hPcnt * 100).toFixed(2);
-                            document.getElementById(`price-${sym}`).innerText = price;
-                            const changeEl = document.getElementById(`change-${sym}`);
-                            changeEl.innerText = (change >= 0 ? '+' : '') + change + '%';
-                            changeEl.className = `font-mono text-[10px] ${change >= 0 ? 'text-green-400' : 'text-pink-400'}`;
-                        }
-                    });
-                }
-            } catch (e) { console.log("Ошибка мини-тикеров"); }
+                const r = await fetch('https://api.bybit.com/v5/market/tickers?category=spot'), d = await r.json();
+                if(d.retCode===0) d.result.list.forEach(t=>{const el=document.getElementById('p-'+t.symbol);if(el){el.innerText=parseFloat(t.lastPrice).toFixed(2);const ce=document.getElementById('c-'+t.symbol),ch=parseFloat(t.price24hPcnt*100);ce.innerText=(ch>=0?'+':'')+ch.toFixed(2)+'%';ce.className=`font-mono text-[9px] ${ch>=0?'text-green-400':'text-pink-400'}`;}});
+            } catch(e){}
         }
 
-        function refreshAllData() {
-            updateMiniTickers();
-            const core = document.querySelector('.core-91');
-            core.style.animation = 'none'; core.offsetHeight; core.style.animation = 'pulse-glow 3s infinite';
-        }
-
-        updateMiniTickers();
-        setInterval(updateMiniTickers, 5000);
-        fetchData(); 
+        function scanCore() { const c=document.querySelector('.core');c.style.animation='none';c.offsetHeight;c.style.animation='pulse 4s infinite'; updateTickers(); fetchData(); }
+        function setAmount(pct) { const bal = isDemoMode?balanceDemo:balanceReal; document.getElementById('tradeAmount').value = (bal*(pct/100)).toFixed(2); }
     </script>
 </body>
 </html>
