@@ -3,298 +3,176 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CLUB 91 | Home</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <title>CLUB 91 | Terminal</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --bg-color: #02050a;
-            --neon-red: #ff003c; 
-            --neon-orange: #ff6a00;
-            --neon-yellow: #ffff00;
-            --text-color: #ffffff;
+            --bg: #050608;
+            --panel: #0D1118;
+            --panel-sec: #121923;
+            --accent: #FF6B35;
+            --red: #FF3B45;
+            --green: #10B981;
         }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: 'Montserrat', sans-serif;
-            height: 100vh;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        #stars-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
-
-        /* --- ЗАГРУЗОЧНЫЙ ЭКРАН С ГЛАЗАМИ --- */
-        #intro-screen {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-color: var(--bg-color);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 999;
-            transition: opacity 1s ease-in-out, visibility 1s;
-        }
-
-        #intro-screen.hidden {
-            opacity: 0;
-            visibility: hidden;
-        }
-
-        .big-eyes {
-            display: flex;
-            gap: 100px; 
-            margin-top: -100px; /* Подняли глаза чуть выше центра */
-        }
-
-        /* --- ФОРМА ГЛАЗ --- */
-        .big-eye {
-            width: 150px; 
-            height: 25px; 
-            position: relative;
-            border-bottom: 5px solid var(--neon-yellow); 
-            border-radius: 50% / 0 0 100% 100%; 
-            box-shadow: 0 8px 20px var(--neon-yellow), inset 0 -5px 15px var(--neon-yellow);
-            background: transparent; 
-        }
-
-        .big-eye.left { transform: rotate(8deg); }
-        .big-eye.right { transform: rotate(-8deg); }
-
-        /* Черный зрачок */
-        .big-pupil {
-            width: 12px;
-            height: 12px;
-            background: #000;
-            border-radius: 50%;
-            position: absolute;
-            bottom: 3px;
-            left: 50%;
-            transform: translateX(-50%);
-            box-shadow: 0 0 10px 3px rgba(0,0,0,0.9); 
-            animation: lookAround 3s ease-in-out infinite alternate;
-        }
-
-        @keyframes lookAround {
-            0% { transform: translate(calc(-50% - 40px), 0); }
-            100% { transform: translate(calc(-50% + 40px), 0); }
-        }
-
-        /* --- ОСНОВНОЙ КОНТЕНТ --- */
-        .main-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-            max-width: 600px;
-            padding: 20px;
-            opacity: 0;
-            transition: opacity 1.5s ease-in-out;
-            margin-top: -40px; /* Подняли весь контент вверх */
-        }
-
-        .main-content.visible { opacity: 1; }
-
-        /* Круг */
-        .circle-wrapper {
-            position: relative;
-            width: 70vw;
-            max-width: 320px;
-            height: 70vw;
-            max-height: 320px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 10px; /* Уменьшили отступ, чтобы поднять круг */
-        }
-
-        .circle-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-        .circle-bg { fill: none; stroke: rgba(255, 0, 60, 0.05); stroke-width: 8; }
-        .circle-fill { fill: none; stroke: var(--neon-red); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 314; stroke-dashoffset: 314; filter: drop-shadow(0 0 10px var(--neon-red)) drop-shadow(0 0 25px var(--neon-red)); }
-
-        .animate-circle { animation: fillCircle 3s ease-out forwards; }
-        @keyframes fillCircle { 0% { stroke-dashoffset: 314; } 100% { stroke-dashoffset: 0; } }
-
-        .circle-content { text-align: center; position: relative; z-index: 2; }
-        .greeting { font-size: 10px; color: #fff; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 5px; text-shadow: 0 0 10px var(--neon-red); opacity: 0; }
-        .club-title { font-family: 'Orbitron', sans-serif; font-size: 50px; font-weight: 900; color: var(--neon-orange); line-height: 1; text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-orange), 0 0 20px var(--neon-orange), 0 0 40px var(--neon-orange); opacity: 0; }
-
-        .animate-text { animation: popInText 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-        .animate-greeting { animation: fadeInText 1s ease-out forwards; }
-        @keyframes fadeInText { to { opacity: 1; } }
-        @keyframes popInText { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
-
-        /* Текст снизу (УВЕЛИЧИЛИ ШРИФТ) */
-        .welcome-text { 
-            text-align: center; 
-            font-size: 18px; /* Увеличили размер */
-            font-weight: 700; /* Сделали жирнее */
-            line-height: 1.5; 
-            color: #e0e0e0; 
-            max-width: 95%; 
-            margin-bottom: 25px; 
-            min-height: 85px; 
-        }
+        body { background-color: var(--bg); color: #fff; font-family: 'Inter', sans-serif; margin: 0; overflow: hidden; height: 100vh; }
+        .font-orb { font-family: 'Orbitron', sans-serif; }
         
-        .cursor { display: inline-block; width: 3px; height: 18px; background-color: var(--neon-red); animation: blink 0.7s infinite; vertical-align: middle; margin-left: 2px; opacity: 0; }
-        .cursor.show { opacity: 1; }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        /* Скроллбар */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 4px; }
 
-        /* Кнопка */
-        .btn-wrapper { opacity: 0; }
-        .btn-wrapper.visible { animation: fadeInText 1s ease-out forwards; }
-        .btn-analyze { position: relative; background: transparent; border: 2px solid var(--neon-orange); color: var(--neon-orange); padding: 14px 35px; font-size: 14px; font-weight: 700; font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: 2px; border-radius: 30px; cursor: pointer; overflow: hidden; box-shadow: 0 0 20px rgba(255, 106, 0, 0.2), inset 0 0 15px rgba(255, 106, 0, 0.1); transition: 0.3s; z-index: 1; animation: pulseBtn 2s infinite alternate; }
-        @keyframes pulseBtn { 0% { box-shadow: 0 0 15px rgba(255, 106, 0, 0.2); } 100% { box-shadow: 0 0 30px rgba(255, 106, 0, 0.6); } }
-        .btn-analyze:active { transform: scale(0.95); }
-        .rocket { position: absolute; font-size: 16px; top: 50%; transform: translateY(-50%); opacity: 0; pointer-events: none; filter: drop-shadow(0 0 5px var(--neon-orange)); }
-        .rocket.left { left: 0; animation: flyRight 2.5s linear infinite; }
-        .rocket.right { right: 0; transform: translateY(-50%) rotate(180deg); animation: flyLeft 2.5s linear infinite 1.25s; }
-        @keyframes flyRight { 0% { left: 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
-        @keyframes flyLeft { 0% { right: 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { right: 100%; opacity: 0; } }
-        .btn-text { position: relative; z-index: 2; }
+        /* Сетка терминала */
+        .terminal-layout { display: grid; grid-template-columns: 280px 1fr 320px; height: calc(100vh - 60px); }
+        
+        .pair-item { border-left: 3px solid transparent; transition: 0.2s; cursor: pointer; }
+        .pair-item:hover { background-color: var(--panel-sec); }
+        .pair-item.active { border-left-color: var(--accent); background-color: var(--panel-sec); }
+
+        /* Адаптив */
+        @media (max-width: 1024px) {
+            .terminal-layout { grid-template-columns: 240px 1fr; }
+            .right-col { display: none; }
+        }
+        @media (max-width: 768px) {
+            .terminal-layout { display: flex; flex-direction: column; height: auto; overflow-y: auto; }
+            body { overflow: auto; }
+            .left-col { height: 300px; }
+            .center-col { height: 400px; }
+            .right-col { display: flex; } 
+            .mobile-bottom-bar { display: flex !important; }
+        }
     </style>
 </head>
 <body>
 
-    <canvas id="stars-canvas"></canvas>
-
-    <div id="intro-screen">
-        <div class="big-eyes">
-            <div class="big-eye left"><div class="big-pupil"></div></div>
-            <div class="big-eye right"><div class="big-pupil"></div></div>
-        </div>
-    </div>
-
-    <div class="main-content" id="main-content">
-        <div class="circle-wrapper">
-            <svg class="circle-svg" viewBox="0 0 100 100">
-                <circle class="circle-bg" cx="50" cy="50" r="50"></circle>
-                <circle class="circle-fill" id="circle-fill" cx="50" cy="50" r="50"></circle>
-            </svg>
-            <div class="circle-content">
-                <div class="greeting" id="greeting-text">ДОБРЫЙ ДЕНЬ</div>
-                <div class="club-title" id="club-title">CLUB 91</div>
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+    <header class="h-[60px] border-b border-gray-800 flex items-center justify-between px-4 bg-[var(--panel)]">
+        <div class="flex items-center gap-4">
+            <div class="font-orb text-xl font-black text-[var(--accent)] tracking-wider">CLUB 91</div>
+            <div class="hidden md:flex items-center gap-2 text-xs bg-[var(--panel-sec)] px-3 py-1.5 rounded-full border border-gray-800">
+                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                <span class="text-gray-300">Market Open</span>
             </div>
         </div>
-        <div class="welcome-text">
-            <span id="typewriter-text"></span><span class="cursor" id="cursor"></span>
+        <div class="flex items-center gap-4">
+            <div class="relative hidden md:block">
+                <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4"></i>
+                <input type="text" placeholder="Search asset..." class="bg-[var(--panel-sec)] border border-gray-700 text-sm rounded-lg pl-9 pr-4 py-1.5 text-white outline-none focus:border-[var(--accent)] w-64">
+            </div>
+            <button class="text-gray-400 hover:text-white"><i data-lucide="bell" class="w-5 h-5"></i></button>
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--accent)] to-red-600 flex items-center justify-center cursor-pointer">
+                <i data-lucide="user" class="w-4 h-4 text-white"></i>
+            </div>
         </div>
-        <div class="btn-wrapper" id="btn-wrapper">
-            <button class="btn-analyze" onclick="alert('Переход к анализу (следующая страница)')">
-                <span class="rocket left">🚀</span>
-                <span class="btn-text">ПЕРЕЙТИ К АНАЛИЗУ</span>
-                <span class="rocket right">🚀</span>
-            </button>
+    </header>
+
+    <!-- ОСНОВНОЙ ТЕРМИНАЛ -->
+    <div class="terminal-layout">
+        
+        <!-- ЛЕВАЯ КОЛОНКА -->
+        <div class="left-col border-r border-gray-800 bg-[var(--panel)] flex flex-col">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center">
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Рынки</h2>
+                <i data-lucide="sliders" class="w-4 h-4 text-gray-500"></i>
+            </div>
+            <div class="p-2 flex gap-1 text-xs border-b border-gray-800 flex-wrap">
+                <button class="px-2 py-1 rounded bg-[var(--panel-sec)] border border-gray-700 text-white">Crypto</button>
+                <button class="px-2 py-1 rounded text-gray-500 hover:text-white">Forex</button>
+                <button class="px-2 py-1 rounded text-gray-500 hover:text-white">Stocks</button>
+            </div>
+            <div class="flex-grow overflow-y-auto">
+                <!-- Список пар -->
+                <div class="pair-item active flex justify-between items-center p-3 border-b border-gray-800/50" data-symbol="BTCUSDT">
+                    <div><div class="font-bold text-sm">BTC/USDT</div><div class="text-xs text-gray-500">Bitcoin</div></div>
+                    <div class="text-right"><div class="font-mono text-sm text-green-500" id="price-BTCUSDT">65,432</div><div class="text-xs text-green-500">+2.4%</div></div>
+                </div>
+                <div class="pair-item flex justify-between items-center p-3 border-b border-gray-800/50" data-symbol="ETHUSDT">
+                    <div><div class="font-bold text-sm">ETH/USDT</div><div class="text-xs text-gray-500">Ethereum</div></div>
+                    <div class="text-right"><div class="font-mono text-sm text-red-500">3,120</div><div class="text-xs text-red-500">-1.2%</div></div>
+                </div>
+                <div class="pair-item flex justify-between items-center p-3 border-b border-gray-800/50" data-symbol="SOLUSDT">
+                    <div><div class="font-bold text-sm">SOL/USDT</div><div class="text-xs text-gray-500">Solana</div></div>
+                    <div class="text-right"><div class="font-mono text-sm text-green-500">145.80</div><div class="text-xs text-green-500">+5.1%</div></div>
+                </div>
+            </div>
         </div>
+
+        <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА -->
+        <div class="center-col bg-[var(--bg)] flex flex-col relative">
+            <div class="p-3 border-b border-gray-800 flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <h1 class="font-orb text-xl font-bold" id="current-pair-title">BTC/USDT</h1>
+                    <span class="text-sm font-mono text-green-500" id="current-pair-price">65,432.10</span>
+                </div>
+                <div class="flex gap-1 bg-[var(--panel)] p-1 rounded-lg border border-gray-800">
+                    <button class="tf-btn px-2 py-1 text-xs text-gray-400 rounded">1m</button>
+                    <button class="tf-btn px-2 py-1 text-xs bg-[var(--accent)] text-white rounded">15m</button>
+                    <button class="tf-btn px-2 py-1 text-xs text-gray-400 rounded">1H</button>
+                    <button class="tf-btn px-2 py-1 text-xs text-gray-400 rounded">4H</button>
+                    <button class="tf-btn px-2 py-1 text-xs text-gray-400 rounded">1D</button>
+                </div>
+            </div>
+            <div id="chart-container" class="flex-grow w-full relative z-10"></div>
+            <!-- Мобильные кнопки -->
+            <div class="mobile-bottom-bar hidden p-4 border-t border-gray-800 bg-[var(--panel)] gap-2 absolute bottom-0 w-full z-20">
+                <button id="btn-buy" class="flex-1 py-3 bg-[var(--green)] text-black font-bold rounded-lg text-sm uppercase">BUY</button>
+                <button id="btn-sell" class="flex-1 py-3 bg-[var(--red)] text-white font-bold rounded-lg text-sm uppercase">SELL</button>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА -->
+        <div class="right-col border-l border-gray-800 bg-[var(--panel)] flex flex-col overflow-y-auto">
+            <div class="p-4 border-b border-gray-800">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">AI Signal</h2>
+                    <i data-lucide="cpu" class="w-4 h-4 text-[var(--accent)]"></i>
+                </div>
+                
+                <div id="ai-signal-badge" class="text-center py-3 border text-green-500 font-orb font-bold text-xl rounded-lg bg-green-500/10 mb-4 border-green-500">BUY</div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between text-xs mb-1"><span class="text-gray-400">Confidence</span><span class="text-white font-bold" id="ai-confidence">85%</span></div>
+                    <div class="w-full bg-gray-800 rounded-full h-2"><div id="ai-confidence-bar" class="bg-[var(--accent)] h-2 rounded-full" style="width: 85%"></div></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs font-mono mb-4">
+                    <div class="bg-[var(--panel-sec)] p-2 rounded border border-gray-800">
+                        <div class="text-gray-500 mb-1">Entry</div><div class="text-white" id="val-entry">--</div>
+                    </div>
+                    <div class="bg-[var(--panel-sec)] p-2 rounded border border-gray-800">
+                        <div class="text-gray-500 mb-1">Stop Loss</div><div class="text-[var(--red)]" id="val-sl">--</div>
+                    </div>
+                    <div class="bg-[var(--panel-sec)] p-2 rounded border border-gray-800">
+                        <div class="text-gray-500 mb-1">Take Profit</div><div class="text-[var(--green)]" id="val-tp">--</div>
+                    </div>
+                    <div class="bg-[var(--panel-sec)] p-2 rounded border border-gray-800">
+                        <div class="text-gray-500 mb-1">R/R Ratio</div><div class="text-white">1:2.5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-b border-gray-800">
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Indicators</h2>
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between items-center"><span class="text-gray-400">RSI (14)</span><span class="text-white font-mono">54.2</span></div>
+                    <div class="flex justify-between items-center"><span class="text-gray-400">MACD</span><span class="text-green-500 font-mono">+1.24</span></div>
+                    <div class="flex justify-between items-center"><span class="text-gray-400">EMA 50</span><span class="text-white font-mono">64,800.00</span></div>
+                </div>
+            </div>
+
+            <div class="p-4">
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">AI Explanation</h2>
+                <p class="text-xs text-gray-400 leading-relaxed" id="ai-explanation">Анализ рыночных данных...</p>
+            </div>
+        </div>
+
     </div>
 
-    <script>
-        const hour = new Date().getHours();
-        const greetingEl = document.getElementById('greeting-text');
-        if (hour >= 5 && hour < 12) greetingEl.innerText = 'ДОБРОЕ УТРО';
-        else if (hour >= 12 && hour < 18) greetingEl.innerText = 'ДОБРЫЙ ДЕНЬ';
-        else greetingEl.innerText = 'ДОБРЫЙ ВЕЧЕР';
-
-        const introScreen = document.getElementById('intro-screen');
-        const mainContent = document.getElementById('main-content');
-        const INTRO_TIME = 5000; 
-
-        setTimeout(() => {
-            introScreen.classList.add('hidden');
-            mainContent.classList.add('visible');
-            
-            setTimeout(() => {
-                document.getElementById('circle-fill').classList.add('animate-circle');
-                document.getElementById('greeting-text').classList.add('animate-greeting');
-            }, 500);
-
-            setTimeout(() => {
-                document.getElementById('club-title').classList.add('animate-text');
-            }, 1500);
-
-            setTimeout(() => {
-                document.getElementById('cursor').classList.add('show');
-                startTypewriter();
-            }, 2500);
-
-            setTimeout(() => {
-                document.getElementById('btn-wrapper').classList.add('visible');
-            }, 5000);
-
-        }, INTRO_TIME); 
-
-        const textToType = "Добро пожаловать в клуб 91,\nты попал в неизвестность, которая станет твоим началом к новым возможностям.";
-        const typewriterEl = document.getElementById('typewriter-text');
-        const cursorEl = document.getElementById('cursor');
-        let charIndex = 0;
-        let typingStarted = false;
-
-        function startTypewriter() {
-            if(typingStarted) return;
-            typingStarted = true;
-            function type() {
-                if (charIndex < textToType.length) {
-                    if (textToType.charAt(charIndex) === '\n') {
-                        typewriterEl.innerHTML += '<br>';
-                    } else {
-                        typewriterEl.innerHTML += textToType.charAt(charIndex);
-                    }
-                    charIndex++;
-                    setTimeout(type, 40);
-                } else {
-                    setTimeout(() => { cursorEl.style.display = 'none'; }, 2000);
-                }
-            }
-            type();
-        }
-
-        const canvas = document.getElementById('stars-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height, stars = [], meteors = [];
-
-        function initStars() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            stars = [];
-            for (let i = 0; i < 150; i++) {
-                stars.push({ x: Math.random() * width, y: Math.random() * height, radius: Math.random() * 1.5, speed: Math.random() * 0.3 + 0.1, alpha: Math.random() });
-            }
-        }
-
-        function createMeteor() {
-            meteors.push({ x: Math.random() * width, y: 0, length: Math.random() * 80 + 40, speed: Math.random() * 5 + 3, opacity: 1 });
-        }
-        setInterval(createMeteor, 3000);
-
-        function animateStars() {
-            ctx.clearRect(0, 0, width, height);
-            stars.forEach(star => {
-                ctx.beginPath(); ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`; ctx.fill();
-                star.y -= star.speed;
-                star.alpha += (Math.random() - 0.5) * 0.05;
-                if (star.alpha < 0.1) star.alpha = 0.1;
-                if (star.alpha > 1) star.alpha = 1;
-                if (star.y < 0) { star.y = height; star.x = Math.random() * width; }
-            });
-
-            meteors.forEach((meteor, index) => {
-                ctx.beginPath(); ctx.moveTo(meteor.x, meteor.y);
-                ctx.lineTo(meteor.x - meteor.length, meteor.y - meteor.length); 
-                ctx.strokeStyle = `rgba(255, 255, 255, ${meteor.opacity})`; ctx.lineWidth = 1.5; ctx.stroke();
-                meteor.x -= meteor.speed; meteor.y += meteor.speed; meteor.opacity -= 0.01;
-                if (meteor.opacity <= 0 || meteor.y > height || meteor.x < 0) { meteors.splice(index, 1); }
-            });
-            requestAnimationFrame(animateStars);
-        }
-
-        window.addEventListener('resize', initStars); initStars(); animateStars();
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>
