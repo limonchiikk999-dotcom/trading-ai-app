@@ -48,53 +48,43 @@
 
         .big-eyes {
             display: flex;
-            gap: 30px;
+            gap: 20px; /* Расстояние между глазами */
+            margin-top: -20px; /* Чуть поднимем */
         }
 
-        /* --- ФОРМА ГЛАЗ КАК НА ВИДЕО --- */
+        /* --- ИДЕАЛЬНАЯ ФОРМА ГЛАЗ --- */
         .big-eye {
-            width: 140px;
-            height: 60px;
-            background: #111;
+            width: 110px;
+            height: 30px; /* Более продолговатые */
             position: relative;
-            overflow: hidden;
-            /* Вырезаем форму глаза (полумесяц) */
-            clip-path: polygon(0% 100%, 100% 100%, 85% 0%, 15% 0%);
-            /* Внутреннее свечение */
-            box-shadow: inset 0 0 20px var(--neon-orange), inset 0 0 10px rgba(255,106,0,0.5);
-            border-bottom: 3px solid var(--neon-orange); /* Яркая нижняя линия */
+            /* Создаем форму полумесяца (нижняя часть закруглена, верхняя вогнутая) */
+            border-bottom: 4px solid var(--neon-orange); /* Светящаяся нижняя линия */
+            border-radius: 50% / 0 0 100% 100%; /* Закругление только снизу */
+            /* Неоновое свечение контура */
+            box-shadow: 0 5px 15px var(--neon-orange), inset 0 -5px 15px var(--neon-orange);
+            background: transparent; /* Убрали заливку */
         }
 
+        /* Делаем глаза скошенными (как на фуре) */
         .big-eye.left {
-            transform: rotate(10deg); /* Наклон как на фуре */
+            transform: rotate(12deg);
         }
 
         .big-eye.right {
-            transform: rotate(-10deg);
+            transform: rotate(-12deg);
         }
 
-        /* Внешнее свечение (чтобы обводка светилась) */
-        .big-eye::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--neon-orange);
-            clip-path: polygon(0% 100%, 100% 100%, 85% 0%, 15% 0%);
-            filter: blur(10px);
-            opacity: 0.5;
-            z-index: -1;
-        }
-
+        /* Внутренний зрачок (маленькая светящаяся точка) */
         .big-pupil {
-            width: 30px;
-            height: 30px;
-            background: var(--neon-orange);
+            width: 10px;
+            height: 10px;
+            background: #fff; /* Белый центр */
             border-radius: 50%;
             position: absolute;
-            top: 60%; /* Чуть ниже центра */
+            bottom: 5px; /* Прячем его в нижнюю часть глаза */
             left: 50%;
-            transform: translate(-50%, -50%);
-            box-shadow: 0 0 20px 5px var(--neon-orange);
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px 3px var(--neon-orange); /* Оранжевое свечение вокруг */
             transition: 0.1s linear;
         }
 
@@ -215,13 +205,14 @@
             const centerY = rect.top + rect.height / 2;
             const deltaX = x - centerX;
             const deltaY = y - centerY;
-            const maxDistance = 25; 
+            const maxDistance = 20; // Ограничиваем движение глаз
             const distance = Math.min(Math.sqrt(deltaX*deltaX + deltaY*deltaY), maxDistance * 5);
             const angle = Math.atan2(deltaY, deltaX);
             const moveX = Math.cos(angle) * Math.min(distance, maxDistance);
             const moveY = Math.sin(angle) * Math.min(distance, maxDistance);
             bigPupils.forEach(pupil => {
-                pupil.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px))`;
+                // Двигаем зрачок внутри глаза
+                pupil.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px)`;
             });
         }
 
@@ -229,9 +220,8 @@
         document.addEventListener('touchmove', (e) => { if(e.touches.length > 0) movePupils(e.touches[0].clientX, e.touches[0].clientY); });
 
         let idleInterval = setInterval(() => {
-            const rx = (Math.random() - 0.5) * 40;
-            const ry = (Math.random() - 0.5) * 20;
-            bigPupils.forEach(pupil => pupil.style.transform = `translate(calc(-50% + ${rx}px), calc(-50% + ${ry}px))`);
+            const rx = (Math.random() - 0.5) * 30;
+            bigPupils.forEach(pupil => pupil.style.transform = `translate(calc(-50% + ${rx}px), 0px)`);
         }, 1500);
         document.addEventListener('mousemove', () => clearInterval(idleInterval));
 
