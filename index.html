@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #030812; /* Черно-синий, цвет молнии */
+            --bg-color: #02050a;
             --neon-blue: #00f3ff;
             --neon-orange: #ff6a00;
             --text-color: #ffffff;
@@ -31,7 +31,6 @@
             position: relative;
         }
 
-        /* Звездное небо */
         #stars-canvas {
             position: absolute;
             top: 0;
@@ -51,48 +50,53 @@
             z-index: 10;
         }
 
-        /* Круг с неоновой заливкой */
+        /* --- ИДЕАЛЬНЫЙ КРУГ НА CSS --- */
         .circle-wrapper {
             position: relative;
-            width: 85vw;
-            max-width: 400px;
-            aspect-ratio: 1 / 1;
+            width: 75vw;
+            max-width: 320px;
+            height: 75vw;
+            max-height: 320px;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
+            border-radius: 50%;
+            /* Базовая тень круга */
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1), inset 0 0 20px rgba(0, 243, 255, 0.1);
         }
 
-        .circle-svg {
+        /* Анимированная заливка (светящийся контур) */
+        .circle-fill {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            transform: rotate(-90deg); /* Начинаем заливку с верхней точки */
+            border-radius: 50%;
+            /* Создаем градиент, который будет вращаться */
+            background: conic-gradient(from 0deg, transparent 0%, var(--neon-blue) 100%);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+            animation: rotateFill 3s linear forwards;
         }
 
-        .circle-bg {
-            fill: none;
-            stroke: rgba(0, 243, 255, 0.1); /* Тусклый фон круга */
-            stroke-width: 6;
+        /* Свечение вокруг заливки */
+        .circle-glow {
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0%, var(--neon-blue) 100%);
+            filter: blur(8px);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 4px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 4px));
+            animation: rotateFill 3s linear forwards;
         }
 
-        .circle-fill {
-            fill: none;
-            stroke: var(--neon-blue);
-            stroke-width: 6;
-            stroke-linecap: round;
-            /* Длина окружности для радиуса 48 (viewBox 100): 2 * pi * 48 ≈ 301.59 */
-            stroke-dasharray: 302;
-            stroke-dashoffset: 302;
-            animation: fillCircle 2.5s ease-out forwards;
-            filter: drop-shadow(0 0 10px var(--neon-blue));
-        }
-
-        @keyframes fillCircle {
-            0% { stroke-dashoffset: 302; }
-            100% { stroke-dashoffset: 0; }
+        @keyframes rotateFill {
+            0% { transform: rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: rotate(360deg); opacity: 1; }
         }
 
         /* Контент внутри круга */
@@ -100,6 +104,7 @@
             text-align: center;
             opacity: 0;
             animation: fadeInText 1s ease-out 1.5s forwards;
+            z-index: 2;
         }
 
         @keyframes fadeInText {
@@ -107,12 +112,12 @@
         }
 
         .greeting {
-            font-size: 14px;
+            font-size: 12px;
             color: var(--neon-blue);
             text-transform: uppercase;
-            letter-spacing: 3px;
+            letter-spacing: 4px;
             margin-bottom: 10px;
-            text-shadow: 0 0 8px var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
         }
 
         .club-title {
@@ -122,14 +127,13 @@
             background: linear-gradient(135deg, #fff, var(--neon-blue));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 25px rgba(0, 243, 255, 0.5);
+            filter: drop-shadow(0 0 15px rgba(0, 243, 255, 0.6));
             line-height: 1;
         }
 
-        /* Текст под кругом */
         .welcome-text {
             text-align: center;
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.6;
             color: #b0c4de;
             max-width: 90%;
@@ -139,12 +143,18 @@
         }
 
         /* Кнопка с ракетами */
+        .btn-wrapper {
+            position: relative;
+            opacity: 0;
+            animation: fadeInText 1s ease-out 3s forwards;
+        }
+
         .btn-analyze {
             position: relative;
             background: transparent;
             border: 2px solid var(--neon-orange);
             color: var(--neon-orange);
-            padding: 15px 40px;
+            padding: 16px 45px;
             font-size: 16px;
             font-weight: 700;
             font-family: 'Orbitron', sans-serif;
@@ -153,73 +163,62 @@
             border-radius: 30px;
             cursor: pointer;
             overflow: hidden;
-            box-shadow: 0 0 15px rgba(255, 106, 0, 0.3), inset 0 0 15px rgba(255, 106, 0, 0.1);
+            box-shadow: 0 0 20px rgba(255, 106, 0, 0.2), inset 0 0 15px rgba(255, 106, 0, 0.1);
             transition: 0.3s;
-            opacity: 0;
-            animation: fadeInText 1s ease-out 3s forwards;
             z-index: 1;
+            animation: pulseBtn 2s infinite alternate;
         }
 
-        .btn-analyze:hover, .btn-analyze:active {
-            background: rgba(255, 106, 0, 0.1);
-            box-shadow: 0 0 30px rgba(255, 106, 0, 0.6), inset 0 0 20px rgba(255, 106, 0, 0.3);
-            text-shadow: 0 0 10px var(--neon-orange);
+        @keyframes pulseBtn {
+            0% { box-shadow: 0 0 15px rgba(255, 106, 0, 0.2), inset 0 0 10px rgba(255, 106, 0, 0.1); }
+            100% { box-shadow: 0 0 30px rgba(255, 106, 0, 0.6), inset 0 0 20px rgba(255, 106, 0, 0.3); }
         }
 
-        /* Анимация ракет внутри кнопки */
+        .btn-analyze:active {
+            transform: scale(0.95);
+        }
+
+        /* Ракеты внутри кнопки */
         .rocket {
             position: absolute;
-            font-size: 14px;
+            font-size: 18px;
             top: 50%;
             transform: translateY(-50%);
             opacity: 0;
             pointer-events: none;
+            filter: drop-shadow(0 0 5px var(--neon-orange));
         }
 
-        .rocket.left {
-            left: -20px;
-            animation: flyRight 3s linear infinite;
-        }
-
-        .rocket.right {
-            right: -20px;
-            transform: translateY(-50%) rotate(180deg);
-            animation: flyLeft 3s linear infinite 1.5s;
-        }
+        .rocket.left { left: 0; animation: flyRight 2.5s linear infinite; }
+        .rocket.right { right: 0; transform: translateY(-50%) rotate(180deg); animation: flyLeft 2.5s linear infinite 1.25s; }
 
         @keyframes flyRight {
-            0% { left: -20px; opacity: 0; }
+            0% { left: 0; opacity: 0; }
             20% { opacity: 1; }
             80% { opacity: 1; }
-            100% { left: 110%; opacity: 0; }
+            100% { left: 100%; opacity: 0; }
         }
 
         @keyframes flyLeft {
-            0% { right: -20px; opacity: 0; }
+            0% { right: 0; opacity: 0; }
             20% { opacity: 1; }
             80% { opacity: 1; }
-            100% { right: 110%; opacity: 0; }
+            100% { right: 100%; opacity: 0; }
         }
 
-        .btn-text {
-            position: relative;
-            z-index: 2; /* Текст поверх ракет */
-        }
+        .btn-text { position: relative; z-index: 2; }
     </style>
 </head>
 <body>
 
-    <!-- Фон: Звездное небо -->
     <canvas id="stars-canvas"></canvas>
 
     <div class="main-container">
         
-        <!-- Круг с анимацией заливки -->
+        <!-- Круг на CSS -->
         <div class="circle-wrapper">
-            <svg class="circle-svg" viewBox="0 0 100 100">
-                <circle class="circle-bg" cx="50" cy="50" r="48"></circle>
-                <circle class="circle-fill" cx="50" cy="50" r="48"></circle>
-            </svg>
+            <div class="circle-glow"></div>
+            <div class="circle-fill"></div>
             
             <div class="circle-content">
                 <div class="greeting" id="greeting-text">ДОБРЫЙ ДЕНЬ</div>
@@ -227,23 +226,23 @@
             </div>
         </div>
 
-        <!-- Приветственный текст -->
         <p class="welcome-text">
             Добро пожаловать в клуб 91,<br>
             ты попал в неизвестность, которая станет твоим началом к новым возможностям.
         </p>
 
-        <!-- Кнопка с ракетами -->
-        <button class="btn-analyze" onclick="alert('Переход к анализу (следующая страница)')">
-            <span class="rocket left">🚀</span>
-            <span class="btn-text">Перейти к анализу</span>
-            <span class="rocket right">🚀</span>
-        </button>
+        <div class="btn-wrapper">
+            <button class="btn-analyze" onclick="alert('Переход к анализу (следующая страница)')">
+                <span class="rocket left">🚀</span>
+                <span class="btn-text">ПЕРЕЙТИ К АНАЛИЗУ</span>
+                <span class="rocket right">🚀</span>
+            </button>
+        </div>
 
     </div>
 
     <script>
-        // --- 1. Логика приветствия по времени суток ---
+        // --- Логика приветствия ---
         const hour = new Date().getHours();
         const greetingEl = document.getElementById('greeting-text');
         
@@ -255,26 +254,37 @@
             greetingEl.innerText = 'ДОБРЫЙ ВЕЧЕР';
         }
 
-        // --- 2. Анимация звездного неба ---
+        // --- Анимация звездного неба с падающими звездами ---
         const canvas = document.getElementById('stars-canvas');
         const ctx = canvas.getContext('2d');
-        let width, height, stars = [];
+        let width, height, stars = [], meteors = [];
 
         function initStars() {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
             stars = [];
-            // Создаем 100 звезд
-            for (let i = 0; i < 100; i++) {
+            for (let i = 0; i < 150; i++) {
                 stars.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
                     radius: Math.random() * 1.5,
-                    speed: Math.random() * 0.5 + 0.1,
+                    speed: Math.random() * 0.3 + 0.1,
                     alpha: Math.random()
                 });
             }
         }
+
+        function createMeteor() {
+            meteors.push({
+                x: Math.random() * width,
+                y: 0,
+                length: Math.random() * 80 + 40,
+                speed: Math.random() * 5 + 3,
+                opacity: 1
+            });
+        }
+
+        setInterval(createMeteor, 3000);
 
         function animateStars() {
             ctx.clearRect(0, 0, width, height);
@@ -282,28 +292,40 @@
             stars.forEach(star => {
                 ctx.beginPath();
                 ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(0, 243, 255, ${star.alpha})`; // Голубоватые звезды
+                ctx.fillStyle = `rgba(0, 243, 255, ${star.alpha})`;
                 ctx.fill();
 
-                // Движение вверх
                 star.y -= star.speed;
-                
-                // Мерцание
                 star.alpha += (Math.random() - 0.5) * 0.05;
                 if (star.alpha < 0.1) star.alpha = 0.1;
                 if (star.alpha > 1) star.alpha = 1;
 
-                // Если звезда ушла за верх, возвращаем вниз
                 if (star.y < 0) {
                     star.y = height;
                     star.x = Math.random() * width;
                 }
             });
 
+            meteors.forEach((meteor, index) => {
+                ctx.beginPath();
+                ctx.moveTo(meteor.x, meteor.y);
+                ctx.lineTo(meteor.x - meteor.length, meteor.y - meteor.length); 
+                ctx.strokeStyle = `rgba(255, 255, 255, ${meteor.opacity})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                meteor.x -= meteor.speed;
+                meteor.y += meteor.speed;
+                meteor.opacity -= 0.01;
+
+                if (meteor.opacity <= 0 || meteor.y > height || meteor.x < 0) {
+                    meteors.splice(index, 1);
+                }
+            });
+
             requestAnimationFrame(animateStars);
         }
 
-        // Запуск и обработка изменения размера окна (для ПК и телефонов)
         window.addEventListener('resize', initStars);
         initStars();
         animateStars();
