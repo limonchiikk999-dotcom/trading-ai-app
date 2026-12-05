@@ -10,6 +10,7 @@
             --bg-color: #02050a;
             --neon-red: #ff003c; 
             --neon-orange: #ff6a00;
+            --neon-yellow: #ffff00;
             --text-color: #ffffff;
         }
 
@@ -48,43 +49,35 @@
 
         .big-eyes {
             display: flex;
-            gap: 20px; /* Расстояние между глазами */
-            margin-top: -20px; /* Чуть поднимем */
+            gap: 120px; /* Очень сильно раздвинули */
+            margin-top: -30px;
         }
 
-        /* --- ИДЕАЛЬНАЯ ФОРМА ГЛАЗ --- */
+        /* --- ФОРМА ГЛАЗ (УЖЕ И ЖЕЛТЫЕ) --- */
         .big-eye {
-            width: 110px;
-            height: 30px; /* Более продолговатые */
+            width: 130px; /* Длина */
+            height: 25px; /* Сделали тоньше */
             position: relative;
-            /* Создаем форму полумесяца (нижняя часть закруглена, верхняя вогнутая) */
-            border-bottom: 4px solid var(--neon-orange); /* Светящаяся нижняя линия */
-            border-radius: 50% / 0 0 100% 100%; /* Закругление только снизу */
-            /* Неоновое свечение контура */
-            box-shadow: 0 5px 15px var(--neon-orange), inset 0 -5px 15px var(--neon-orange);
-            background: transparent; /* Убрали заливку */
+            border-bottom: 4px solid var(--neon-yellow); /* Желтый неон */
+            border-radius: 50% / 0 0 100% 100%; 
+            box-shadow: 0 8px 15px var(--neon-yellow), inset 0 -5px 15px var(--neon-yellow);
+            background: transparent; 
         }
 
-        /* Делаем глаза скошенными (как на фуре) */
-        .big-eye.left {
-            transform: rotate(12deg);
-        }
+        .big-eye.left { transform: rotate(10deg); }
+        .big-eye.right { transform: rotate(-10deg); }
 
-        .big-eye.right {
-            transform: rotate(-12deg);
-        }
-
-        /* Внутренний зрачок (маленькая светящаяся точка) */
+        /* Черный зрачок */
         .big-pupil {
             width: 10px;
             height: 10px;
-            background: #fff; /* Белый центр */
+            background: #000;
             border-radius: 50%;
             position: absolute;
-            bottom: 5px; /* Прячем его в нижнюю часть глаза */
+            bottom: 4px;
             left: 50%;
             transform: translateX(-50%);
-            box-shadow: 0 0 10px 3px var(--neon-orange); /* Оранжевое свечение вокруг */
+            box-shadow: 0 0 8px 2px rgba(0,0,0,0.9); 
             transition: 0.1s linear;
         }
 
@@ -155,7 +148,6 @@
 
     <canvas id="stars-canvas"></canvas>
 
-    <!-- ЭКРАН 1: ГЛАЗА -->
     <div id="intro-screen">
         <div class="big-eyes">
             <div class="big-eye left"><div class="big-pupil"></div></div>
@@ -163,7 +155,6 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 2: ОСНОВНОЙ КОНТЕНТ -->
     <div class="main-content" id="main-content">
         <div class="circle-wrapper">
             <svg class="circle-svg" viewBox="0 0 100 100">
@@ -205,13 +196,12 @@
             const centerY = rect.top + rect.height / 2;
             const deltaX = x - centerX;
             const deltaY = y - centerY;
-            const maxDistance = 20; // Ограничиваем движение глаз
+            const maxDistance = 25; 
             const distance = Math.min(Math.sqrt(deltaX*deltaX + deltaY*deltaY), maxDistance * 5);
             const angle = Math.atan2(deltaY, deltaX);
             const moveX = Math.cos(angle) * Math.min(distance, maxDistance);
             const moveY = Math.sin(angle) * Math.min(distance, maxDistance);
             bigPupils.forEach(pupil => {
-                // Двигаем зрачок внутри глаза
                 pupil.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px)`;
             });
         }
