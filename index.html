@@ -8,7 +8,7 @@
     <style>
         :root {
             --bg-color: #02050a;
-            --neon-blue: #00f3ff;
+            --neon-red: #ff003c; /* Агрессивный красный */
             --neon-orange: #ff6a00;
             --text-color: #ffffff;
         }
@@ -39,67 +39,51 @@
             z-index: 10;
         }
 
-        /* --- ЖИРНЫЙ НЕОНОВЫЙ КРУГ --- */
+        /* --- КРУГ --- */
         .circle-wrapper {
             position: relative;
             width: 80vw;
-            max-width: 340px;
+            max-width: 350px;
             height: 80vw;
-            max-height: 340px;
+            max-height: 350px;
             display: flex;
             justify-content: center;
             align-items: center;
             margin-bottom: 30px;
-            border-radius: 50%;
         }
 
-        /* Маска для круга */
-        .circle-mask {
+        .circle-svg {
             position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            /* Толстая маска (8px) */
-            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
-            mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
-            overflow: hidden;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            overflow: visible;
         }
 
-        /* Заливка */
+        .circle-bg {
+            fill: none;
+            stroke: rgba(255, 0, 60, 0.05); /* Еле заметный красный фон */
+            stroke-width: 8;
+        }
+
         .circle-fill {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            background: conic-gradient(from 0deg, transparent 0%, var(--neon-blue) 100%);
-            animation: rotateFill 2.5s ease-in-out forwards;
+            fill: none;
+            stroke: var(--neon-red);
+            stroke-width: 8; 
+            stroke-linecap: round;
+            stroke-dasharray: 314;
+            stroke-dashoffset: 314;
+            animation: fillCircle 3s ease-out forwards;
+            /* Агрессивное красное свечение */
+            filter: drop-shadow(0 0 10px var(--neon-red)) drop-shadow(0 0 25px var(--neon-red));
         }
 
-        /* Мощное свечение (Жирный неон) */
-        .circle-glow {
-            position: absolute;
-            inset: -4px;
-            border-radius: 50%;
-            background: conic-gradient(from 0deg, transparent 0%, var(--neon-blue) 100%);
-            filter: blur(12px);
-            animation: rotateFill 2.5s ease-in-out forwards;
-            z-index: -1;
+        @keyframes fillCircle {
+            0% { stroke-dashoffset: 314; }
+            100% { stroke-dashoffset: 0; }
         }
-        
-        /* Дополнительное свечение снаружи */
-        .circle-glow-outer {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            box-shadow: 0 0 40px rgba(0, 243, 255, 0.4);
-            opacity: 0;
-            animation: fadeIn 2.5s forwards;
-        }
-
-        @keyframes rotateFill {
-            0% { transform: rotate(0deg); opacity: 0; }
-            10% { opacity: 1; }
-            100% { transform: rotate(360deg); opacity: 1; }
-        }
-        @keyframes fadeIn { to { opacity: 1; } }
 
         /* --- ТЕКСТ ВНУТРИ --- */
         .circle-content {
@@ -110,11 +94,11 @@
 
         .greeting {
             font-size: 12px;
-            color: var(--neon-blue);
+            color: #fff;
             text-transform: uppercase;
             letter-spacing: 4px;
             margin-bottom: 5px;
-            text-shadow: 0 0 10px var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-red);
             opacity: 0;
             animation: fadeInText 1s ease-out 1.5s forwards;
         }
@@ -123,9 +107,8 @@
             font-family: 'Orbitron', sans-serif;
             font-size: 60px;
             font-weight: 900;
-            color: var(--neon-orange);
+            color: var(--neon-orange); /* Оранжевый */
             line-height: 1;
-            /* Оранжевый неон */
             text-shadow: 
                 0 0 5px #fff,
                 0 0 10px var(--neon-orange),
@@ -145,19 +128,19 @@
         .welcome-text {
             text-align: center;
             font-size: 16px;
-            font-weight: 600; /* Жирнее */
+            font-weight: 600;
             line-height: 1.6;
             color: #e0e0e0;
             max-width: 90%;
             margin-bottom: 40px;
-            min-height: 75px; /* Резервируем место, чтобы кнопка не прыгала */
+            min-height: 75px;
         }
 
         .cursor {
             display: inline-block;
             width: 2px;
             height: 16px;
-            background-color: var(--neon-blue);
+            background-color: var(--neon-red);
             animation: blink 0.7s infinite;
             vertical-align: middle;
             margin-left: 2px;
@@ -211,13 +194,11 @@
 
     <div class="main-container">
         
-        <!-- Круг -->
         <div class="circle-wrapper">
-            <div class="circle-glow"></div>
-            <div class="circle-glow-outer"></div>
-            <div class="circle-mask">
-                <div class="circle-fill"></div>
-            </div>
+            <svg class="circle-svg" viewBox="0 0 100 100">
+                <circle class="circle-bg" cx="50" cy="50" r="50"></circle>
+                <circle class="circle-fill" cx="50" cy="50" r="50"></circle>
+            </svg>
             
             <div class="circle-content">
                 <div class="greeting" id="greeting-text">ДОБРЫЙ ДЕНЬ</div>
@@ -225,12 +206,10 @@
             </div>
         </div>
 
-        <!-- Печатающийся текст -->
         <div class="welcome-text">
             <span id="typewriter-text"></span><span class="cursor" id="cursor"></span>
         </div>
 
-        <!-- Кнопка -->
         <div class="btn-wrapper">
             <button class="btn-analyze" onclick="alert('Переход к анализу (следующая страница)')">
                 <span class="rocket left">🚀</span>
@@ -242,15 +221,12 @@
     </div>
 
     <script>
-        // --- 1. Логика приветствия ---
         const hour = new Date().getHours();
         const greetingEl = document.getElementById('greeting-text');
-        
         if (hour >= 5 && hour < 12) greetingEl.innerText = 'ДОБРОЕ УТРО';
         else if (hour >= 12 && hour < 18) greetingEl.innerText = 'ДОБРЫЙ ДЕНЬ';
         else greetingEl.innerText = 'ДОБРЫЙ ВЕЧЕР';
 
-        // --- 2. Анимация печатающегося текста ---
         const textToType = "Добро пожаловать в клуб 91,\nты попал в неизвестность, которая станет твоим началом к новым возможностям.";
         const typewriterEl = document.getElementById('typewriter-text');
         const cursorEl = document.getElementById('cursor');
@@ -264,17 +240,13 @@
                     typewriterEl.innerHTML += textToType.charAt(charIndex);
                 }
                 charIndex++;
-                setTimeout(typeWriter, 40); // Скорость печати (40мс)
+                setTimeout(typeWriter, 40);
             } else {
-                // Когда текст напечатан, убираем мигающий курсор через 2 секунды
                 setTimeout(() => { cursorEl.style.display = 'none'; }, 2000);
             }
         }
-
-        // Запускаем печать через 3.5 секунды (после того как круг зальется и появится заголовок)
         setTimeout(typeWriter, 3500);
 
-        // --- 3. Звездное небо (без изменений) ---
         const canvas = document.getElementById('stars-canvas');
         const ctx = canvas.getContext('2d');
         let width, height, stars = [], meteors = [];
@@ -297,7 +269,8 @@
             ctx.clearRect(0, 0, width, height);
             stars.forEach(star => {
                 ctx.beginPath(); ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(0, 243, 255, ${star.alpha})`; ctx.fill();
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`; // Белые звезды (чтобы не сливались с красным)
+                ctx.fill();
                 star.y -= star.speed;
                 star.alpha += (Math.random() - 0.5) * 0.05;
                 if (star.alpha < 0.1) star.alpha = 0.1;
