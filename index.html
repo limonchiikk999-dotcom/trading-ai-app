@@ -120,7 +120,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overf
 <div class="glass p-4 mb-4"><label class="text-xs text-gray-400">Риск (%)</label><input type="range" id="calcRiskRange" min="0.5" max="5" step="0.5" value="1" class="w-full accent-purple-500" oninput="updateRiskCalc()"><div class="text-right text-sm font-bold mt-1" id="calcRiskVal">1%</div></div>
 <div class="glass p-4 mb-4"><label class="text-xs text-gray-400">Плечо (x)</label><input type="range" id="calcLevRange" min="1" max="20" step="1" value="1" class="w-full accent-cyan-500" oninput="updateRiskCalc()"><div class="text-right text-sm font-bold mt-1" id="calcLevVal">1x</div></div>
 <div class="glass p-4 mb-6">
-<div class="flex justify-between items-center mb-2"><label class="text-xs text-gray-400">Entry / SL</label><button onclick="fillCalcFromTerminal()" class="text-[10px] bg-purple-900/50 px-2 py-1 rounded text-purple-300">Взять из Терминала</button></div>
+<div class="flex justify-between items-center mb-2"><label class="text-xs text-gray-400">Entry / SL</label><button onclick="fillCalc()" class="text-[10px] bg-purple-900/50 px-2 py-1 rounded text-purple-300">Взять из Терминала</button></div>
 <input type="number" id="calcEntry" placeholder="Вход" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-1 outline-none mb-2 focus:border-cyan-400">
 <input type="number" id="calcSL" placeholder="Стоп" class="w-full bg-transparent border-b border-gray-600 text-white font-mono text-lg py-1 outline-none focus:border-cyan-400">
 </div>
@@ -144,8 +144,9 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overf
 
 <div id="tab-academy" class="tab p-5">
 <h2 class="font-orbitron text-lg mb-4 text-purple-400">Академия 91</h2>
-<div class="glass mb-2 overflow-hidden"><div class="p-3 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)"><h3 class="font-bold text-xs">Перенос сигнала в Bybit</h3><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i></div><div class="px-3 pb-3 text-[11px] text-gray-400 leading-relaxed hidden">Открой Bybit -> выбери пару -> введи цену Entry -> поставь TP/SL как на сайте.</div></div>
-<div class="glass mb-2 overflow-hidden"><div class="p-3 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)"><h3 class="font-bold text-xs">Анатомия индикаторов</h3><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i></div><div class="px-3 pb-3 text-[11px] text-gray-400 leading-relaxed hidden"><b>EMA:</b> Тренд.<br><b>RSI:</b> Перекуп/перепрод.<br><b>MACD:</b> Импульс.<br><b>ATR:</b> Волатильность для стопа.</div></div>
+<div class="glass mb-2 overflow-hidden"><div class="p-3 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)"><h3 class="font-bold text-xs">Что такое CORE 91 и как им пользоваться?</h3><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i></div><div class="px-3 pb-3 text-[11px] text-gray-400 leading-relaxed hidden">CORE 91 — это ваш личный аналитический центр. Он не торгует за вас, но дает точные математические сигналы. <br><br>1. Зайдите в «Терминал».<br>2. Выберите монету и таймфрейм (например, BTC и 15м).<br>3. Посмотрите на вердикт ИИ. Если LONG (зеленый) — тренд идет вверх.<br>4. Проверьте уровни SL (Стоп-Лосс) и TP (Тейк-Профит).<br>5. Нажмите «Купить LONG». Сделка запишется в журнал для тренировки.<br>6. Перенесите эти цифры в реальный Bybit, если решите торговать.</div></div>
+<div class="glass mb-2 overflow-hidden"><div class="p-3 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)"><h3 class="font-bold text-xs">Индикаторы: EMA, RSI, MACD, ATR</h3><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i></div><div class="px-3 pb-3 text-[11px] text-gray-400 leading-relaxed hidden"><b>EMA 20/50 (Скользящие средние):</b> Показывают направление тренда. Если EMA 20 выше EMA 50, тренд восходящий (бычий).<br><br><b>RSI (Индекс относительной силы):</b> Показывает перекупленность или перепроданность. Выше 70 — рынок перегрет, скоро упадет. Ниже 30 — рынок перепродан, скоро вырастет.<br><br><b>MACD:</b> Показывает силу импульса. Если гистограмма растет, покупатели сильны.<br><br><b>ATR (Волатильность):</b> Показывает, насколько сильно цена гуляет за день. Мы используем его для расчета Стоп-Лосса, чтобы вас не выбило случайным шумом.</div></div>
+<div class="glass mb-2 overflow-hidden"><div class="p-3 flex justify-between items-center cursor-pointer" onclick="toggleAccordion(this)"><h3 class="font-bold text-xs">Золотые правила риск-менеджмента</h3><i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i></div><div class="px-3 pb-3 text-[11px] text-gray-400 leading-relaxed hidden">1. <b>Риск 1%:</b> Никогда не рискуйте более 1-2% от депозита в одной сделке. Если у вас 1000$, максимальный убыток — 10$.<br><br>2. <b>Соотношение 1:2:</b> Ваш потенциальный профит (TP) должен быть минимум в 2 раза больше убытка (SL).<br><br>3. <b>Плечо:</b> Не используйте плечо выше 5x, если вы новичок. Высокое плечо = быстрая ликвидация.<br><br>4. <b>Журнал:</b> Записывайте каждую сделку. Это единственный способ понять, работает ли ваша стратегия.<br><br>5. <b>Эмоции:</b> Если вы раздражены после убытка, остановитесь. Торговля на эмоциях — путь к сливу.</div></div>
 </div>
 
 <div class="nav">
@@ -158,80 +159,105 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overf
 </div>
 
 <script>
-let chart,candleSeries,ema20Series,ema50Series,currentInterval='15',timeLeft=15,timerId,isDemoMode=true;
-let latestData={sig:'WAIT',entry:0,sl:0,tp1:0,tp2:0,conf:0,exp:'',rsi:0,macd:0,ema20:0,atr:0};
-let balanceDemo=parseFloat(localStorage.getItem('c91_bal_demo'))||10000;
-let balanceReal=parseFloat(localStorage.getItem('c91_bal_real'))||500;
+// === ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ===
+let chart, candleSeries, ema20Series, ema50Series;
+let currentInterval = '15';
+let timeLeft = 15, timerId;
+let isDemoMode = true;
+let latestData = { sig: 'WAIT', entry: 0, sl: 0, tp1: 0, tp2: 0, conf: 0, exp: '', rsi: 0, macd: 0, ema20: 0, atr: 0 };
+let balanceDemo = parseFloat(localStorage.getItem('c91_bal_demo')) || 10000;
+let balanceReal = parseFloat(localStorage.getItem('c91_bal_real')) || 500;
 
-window.onload=()=>{lucide.createIcons();initBg();initClock();updateBalUI();initChart();updateTickers();setInterval(updateTickers,5000);fetchData();};
+// === ИНИЦИАЛИЗАЦИЯ ===
+window.onload = () => {
+    lucide.createIcons();
+    initBg();
+    initClock();
+    updateBalUI();
+    initChart();
+    updateTickers();
+    setInterval(updateTickers, 5000);
+    
+    // Принудительный запуск через 1 секунду, чтобы DOM точно прогрузился
+    setTimeout(() => { fetchData(); }, 1000);
+};
 
-function initChart(){
-chart=LightweightCharts.createChart(document.getElementById('chart'),{
-layout:{background:{type:'solid',color:'transparent'},textColor:'#94a3b8'},
-grid:{vertLines:{color:'rgba(255,255,255,0.03)'},horzLines:{color:'rgba(255,255,255,0.03)'}},
-crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
-rightPriceScale:{borderColor:'rgba(255,255,255,0.1)'},
-timeScale:{borderColor:'rgba(255,255,255,0.1)',timeVisible:true}
-});
-candleSeries=chart.addCandlestickSeries({upColor:'#10B981',downColor:'#F43F5E',borderVisible:false,wickUpColor:'#10B981',wickDownColor:'#F43F5E'});
-ema20Series=chart.addLineSeries({color:'#06B6D4',lineWidth:1,crosshairMarkerVisible:false});
-ema50Series=chart.addLineSeries({color:'#8B5CF6',lineWidth:1,crosshairMarkerVisible:false});
-new ResizeObserver(e=>{if(e[0].target.clientWidth)chart.applyOptions({width:e[0].target.clientWidth});}).observe(document.getElementById('chart'));
+function initChart() {
+    const container = document.getElementById('chart');
+    chart = LightweightCharts.createChart(container, {
+        layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#94a3b8' },
+        grid: { vertLines: { color: 'rgba(255,255,255,0.03)' }, horzLines: { color: 'rgba(255,255,255,0.03)' } },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+        rightPriceScale: { borderColor: 'rgba(255,255,255,0.1)' },
+        timeScale: { borderColor: 'rgba(255,255,255,0.1)', timeVisible: true },
+    });
+    
+    candleSeries = chart.addCandlestickSeries({ upColor: '#10B981', downColor: '#F43F5E', borderVisible: false, wickUpColor: '#10B981', wickDownColor: '#F43F5E' });
+    ema20Series = chart.addLineSeries({ color: '#06B6D4', lineWidth: 1, crosshairMarkerVisible: false });
+    ema50Series = chart.addLineSeries({ color: '#8B5CF6', lineWidth: 1, crosshairMarkerVisible: false });
+    
+    new ResizeObserver(e => { if(e[0].target.clientWidth) chart.applyOptions({ width: e[0].target.clientWidth }); }).observe(container);
 }
 
-function initBg(){
-const c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');let w,h,st=[];
-const rsz=()=>{w=c.width=innerWidth;h=c.height=innerHeight;st=Array.from({length:80},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5,s:Math.random()*0.5+0.1}));};
-const anim=()=>{ctx.clearRect(0,0,w,h);ctx.fillStyle="rgba(255,255,255,0.6)";st.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();s.y-=s.s;if(s.y<0)s.y=h});requestAnimationFrame(anim);};
-addEventListener('resize',rsz);rsz();anim();
+function initBg() {
+    const c = document.getElementById('bg-canvas'), ctx = c.getContext('2d'); let w, h, st = [];
+    const rsz = () => { w = c.width = innerWidth; h = c.height = innerHeight; st = Array.from({length:80},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5,s:Math.random()*0.5+0.1})); };
+    const anim = () => { ctx.clearRect(0,0,w,h); ctx.fillStyle="rgba(255,255,255,0.6)"; st.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();s.y-=s.s;if(s.y<0)s.y=h}); requestAnimationFrame(anim); };
+    addEventListener('resize', rsz); rsz(); anim();
 }
 
-function initClock(){const h=new Date().getHours();document.getElementById('greeting').innerText=h<12?"Доброе утро, Трейдер":h>=18?"Добрый вечер, Трейдер":"Добрый день, Трейдер";}
+function initClock() {
+    const h = new Date().getHours();
+    document.getElementById('greeting').Text = h<12?"Доброе утро, Трейдер":h>=18?"Добрый вечер, Трейдер":"Добрый день, Трейдер";
+        }
 
-function switchTab(id,el){
-document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-document.getElementById('tab-'+id).classList.add('active');
-if(el){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');}
-if(id==='calc')fillCalc();if(id==='journal')renderJournal();
-if(id==='terminal'&&chart)setTimeout(()=>chart.timeScale().fitContent(),100);
-}
+        // === НАВИГАЦИЯ И БАЛАНС ===
+        function switchTab(id, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.add('active');
+            if (el) { document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); el.classList.add('active'); }
+            if (id === 'calc') fillCalc(); if (id === 'journal') renderJournal();
+            if (id === 'terminal' && chart) setTimeout(() => chart.timeScale().fitContent(), 100);
+        }
 
-function setMode(m){
-isDemoMode=(m==='DEMO');
-document.querySelectorAll('.tumbler-btn').forEach(b=>{b.className='tumbler-btn';if(b.innerText===m)b.classList.add(isDemoMode?'active-demo':'active-real');});
-document.getElementById('modeLabel').innerText=m;
-document.getElementById('modeLabel').className=isDemoMode?'text-yellow-500':'text-green-500';
-updateBalUI();
-}
+        function setMode(m) {
+            isDemoMode = (m === 'DEMO');
+            document.querySelectorAll('.tumbler-btn').forEach(b => { b.className = 'tumbler-btn'; if(b.innerText===m) b.classList.add(isDemoMode?'active-demo':'active-real'); });
+            document.getElementById('modeLabel').innerText = m;
+            document.getElementById('modeLabel').className = isDemoMode?'text-yellow-500':'text-green-500';
+            updateBalUI();
+        }
 
-function updateBalUI(){
-const b=isDemoMode?balanceDemo:balanceReal;
-document.getElementById('demoBalance').innerText=b.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
-document.getElementById('calcBalance').value=b;updateStats();
-}
+        function updateBalUI() {
+            const b = isDemoMode ? balanceDemo : balanceReal;
+            document.getElementById('demoBalance').innerText = b.toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('calcBalance').value = b; updateStats();
+        }
 
-function toggleBalanceEdit(){
-const a=document.getElementById('balanceEditArea'),d=document.getElementById('balanceDisplay');
-if(a.classList.contains('hidden')){a.classList.remove('hidden');d.classList.add('hidden');document.getElementById('newBalanceInput').value=isDemoMode?balanceDemo:balanceReal;}
-else{a.classList.add('hidden');d.classList.remove('hidden');}
-}
+        function toggleBalanceEdit() {
+            const a = document.getElementById('balanceEditArea'), d = document.getElementById('balanceDisplay');
+            if (a.classList.contains('hidden')) { a.classList.remove('hidden'); d.classList.add('hidden'); document.getElementById('newBalanceInput').value = isDemoMode?balanceDemo:balanceReal; }
+            else { a.classList.add('hidden'); d.classList.remove('hidden'); }
+        }
 
-function saveBalance(){
-const v=parseFloat(document.getElementById('newBalanceInput').value);
-if(!isNaN(v)&&v>=0){if(isDemoMode){balanceDemo=v;localStorage.setItem('c91_bal_demo',v)}else{balanceReal=v;localStorage.setItem('c91_bal_real',v)}updateBalUI();}
-toggleBalanceEdit();
-}
+        function saveBalance() {
+            const v = parseFloat(document.getElementById('newBalanceInput').value);
+            if (!isNaN(v) && v >= 0) { if(isDemoMode){balanceDemo=v;localStorage.setItem('c91_bal_demo',v)}else{balanceReal=v;localStorage.setItem('c91_bal_real',v)} updateBalUI(); }
+            toggleBalanceEdit();
+        }
 
-function setTimeframe(i,b){
-document.querySelectorAll('#tf-container button').forEach(x=>{x.classList.remove('bg-purple-600','text-white');x.classList.add('text-gray-400');});
-b.classList.remove('text-gray-400');b.classList.add('bg-purple-600','text-white');currentInterval=i;fetchData();
-}
+        // === МАТЕМАТИКА ===
+        function setTimeframe(i, b) {
+            document.querySelectorAll('#tf-container button').forEach(x => { x.classList.remove('bg-purple-600','text-white'); x.classList.add('text-gray-400'); });
+            b.classList.remove('text-gray-400'); b.classList.add('bg-purple-600','text-white'); currentInterval = i; fetchData();
+        }
 
-const ema=(c,p)=>{const k=2/(p+1);return c.reduce((a,v,i)=>i?a.concat(v*k+a[i-1]*(1-k)):a,[c[0]]);};
-const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?g+=d:l-=d;}let rs=(g/p)/((l/p)|| (l/p)||0.0001); return 100 - (100 / (1 + rs)); };
+        const ema = (c,p) => { const k=2/(p+1); return c.reduce((a,v,i)=>i?a.concat(v*k+a[i-1]*(1-k)):a,[c[0]]); };
+        const rsi = (c,p=14) => { let g=0,l=0; for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?g+=d:l-=d;} let rs=(g/p)/((l/p)||0.0001); return 100-(100/(1+rs)); };
         const atr = (k,p=14) => { let s=0; for(let i=k.length-p;i<k.length;i++){const h=k[i].high,l=k[i].low,pc=k[i-1].close;s+=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc));} return s/p; };
         const macdCalc = (c) => { const e12=ema(c,12), e26=ema(c,26); const m=e12.map((v,i)=>v-e26[i]); return m[m.length-1]; };
 
+        // === ЗАПРОС ДАННЫХ ===
         async function fetchData() {
             const sym = document.getElementById('symbolSelect').value;
             try {
@@ -241,7 +267,9 @@ const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?
                     const c = d.result.list.reverse().map(i => ({time: Math.floor(Number(i[0])/1000), open: parseFloat(i[1]), high: parseFloat(i[2]), low: parseFloat(i[3]), close: parseFloat(i[4])}));
                     process(c);
                 } else throw new Error();
-            } catch { process(mock()); }
+            } catch { 
+                process(mock()); // Если API заблокирован — рисуем фейковые свечи
+            }
             resetTimer();
         }
 
@@ -254,7 +282,9 @@ const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?
         function process(c) {
             candleSeries.setData(c); const cl = c.map(x => x.close);
             const e20 = ema(cl,20), e50 = ema(cl,50), r = rsi(cl), a = atr(c), m = macdCalc(cl);
-            ema20Series.setData(c.map((x,i) => ({time:x.time,value:e20[i]}))); ema50Series.setData(c.map((x,i) => ({time:x.time,value:e50[i]})));
+            
+            ema20Series.setData(c.map((x,i) => ({time:x.time,value:e20[i]})));
+            ema50Series.setData(c.map((x,i) => ({time:x.time,value:e50[i]})));
             
             const lp = cl[cl.length-1], l20 = e20[e20.length-1], l50 = e50[e50.length-1];
             let sig = 'WAIT', conf = 50, exp = `Флэт. RSI: ${r.toFixed(1)}`;
@@ -263,7 +293,9 @@ const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?
             else if (l20 < l50 && lp < l20 && r > 30) { sig='SHORT'; conf=85; exp=`Тренд вниз. EMA20 < EMA50. RSI: ${r.toFixed(1)}.`; }
 
             const dist = a * 1.5; let sl, tp1, tp2;
-            if(sig==='LONG'){sl=lp-dist;tp1=lp+dist*2;tp2=lp+dist*3;} else if(sig==='SHORT'){sl=lp+dist;tp1=lp-dist*2;tp2=lp-dist*3;} else {sl=lp-dist;tp1=lp+dist;tp2=lp+dist*2;}
+            if(sig==='LONG'){sl=lp-dist;tp1=lp+dist*2;tp2=lp+dist*3;} 
+            else if(sig==='SHORT'){sl=lp+dist;tp1=lp-dist*2;tp2=lp-dist*3;} 
+            else {sl=lp-dist;tp1=lp+dist;tp2=lp+dist*2;}
 
             latestData = {sig, entry: lp, sl, tp1, tp2, conf, exp, rsi: r, macd: m, ema20: l20, atr: a};
             updateUI();
@@ -287,14 +319,25 @@ const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?
             timerId = setInterval(() => { timeLeft--; document.getElementById('countdown').innerText = timeLeft; if(timeLeft<=0) fetchData(); }, 1000);
         }
 
-        // --- КАЛЬКУЛЯТОР ---
-        function fillCalc() { document.getElementById('calcEntry').value = latestData.entry.toFixed(4); document.getElementById('calcSL').value = latestData.sl.toFixed(4); updateRiskCalc(); }
+        // === КАЛЬКУЛЯТОР ===
+        function fillCalc() { 
+            document.getElementById('calcEntry').value = latestData.entry.toFixed(4); 
+            document.getElementById('calcSL').value = latestData.sl.toFixed(4); 
+            updateRiskCalc(); 
+        }
+
         function updateRiskCalc() {
-            const bal = parseFloat(document.getElementById('calcBalance').value)||0, risk = parseFloat(document.getElementById('calcRiskRange').value), lev = parseFloat(document.getElementById('calcLevRange').value);
-            const en = parseFloat(document.getElementById('calcEntry').value), sl = parseFloat(document.getElementById('calcSL').value);
-            document.getElementById('calcRiskVal').innerText = risk+'%'; document.getElementById('calcLevVal').innerText = lev+'x';
+            const bal = parseFloat(document.getElementById('calcBalance').value)||0;
+            const risk = parseFloat(document.getElementById('calcRiskRange').value);
+            const lev = parseFloat(document.getElementById('calcLevRange').value);
+            const en = parseFloat(document.getElementById('calcEntry').value);
+            const sl = parseFloat(document.getElementById('calcSL').value);
+            
+            document.getElementById('calcRiskVal').innerText = risk+'%'; 
+            document.getElementById('calcLevVal').innerText = lev+'x';
             
             if (!en || !sl || en === sl) { document.getElementById('calcResult').classList.add('hidden'); return; }
+            
             const riskAmt = bal * (risk/100), diff = Math.abs(en-sl), coins = riskAmt/diff, vol = coins*en;
             
             document.getElementById('calcResult').classList.remove('hidden');
@@ -304,15 +347,19 @@ const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?
             
             const liq = (en * (1 - 1/lev)); 
             const warn = document.getElementById('liqWarning');
-            if ((latestData.sig==='LONG' && liq > sl) || (latestData.sig==='SHORT' && liq < sl)) warn.classList.remove('hidden'); else warn.classList.add('hidden');
+            if ((latestData.sig==='LONG' && liq > sl) || (latestData.sig==='SHORT' && liq < sl)) warn.classList.remove('hidden'); 
+            else warn.classList.add('hidden');
         }
 
-        // --- ЖУРНАЛ ---
+        // === ЖУРНАЛ ===
         function openDemoTrade(type) {
             const amt = parseFloat(document.getElementById('tradeAmount').value)||10;
             const t = { id: Date.now(), type, entry: latestData.entry, sl: latestData.sl, amt, date: new Date().toLocaleString(), res: 'OPEN' };
-            let j = JSON.parse(localStorage.getItem('c91_journal'))||[]; j.push(t); localStorage.setItem('c91_journal', JSON.stringify(j));
-            alert(`Сделка ${type} открыта на $${amt}`); switchTab('journal', document.querySelectorAll('.nav-item')[3]);
+            let j = JSON.parse(localStorage.getItem('c91_journal'))||[]; 
+            j.push(t); 
+            localStorage.setItem('c91_journal', JSON.stringify(j));
+            alert(`Сделка ${type} открыта на $${amt}`); 
+            switchTab('journal', document.querySelectorAll('.nav-item')[3]);
         }
 
         function renderJournal() {
@@ -330,9 +377,12 @@ const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?
         function updateStats() {
             let j = JSON.parse(localStorage.getItem('c91_journal'))||[]; const c = j.filter(x=>x.res!=='OPEN'); const w = c.filter(x=>x.res==='WIN').length;
             const pnl = c.reduce((a,x)=>a+(x.res==='WIN'?x.amt:-x.amt),0);
-            document.getElementById('statTotal').innerText = c.length; document.getElementById('statWin').innerText = c.length?Math.round(w/c.length*100)+'%':'0%';
-            document.getElementById('statPnl').innerText = (pnl>=0?'+':'')+pnl.toFixed(2)+'$'; document.getElementById('statPnl').className = `font-mono font-bold ${pnl>=0?'text-green-400':'text-pink-400'}`;
-            document.getElementById('totalPnl').innerText = (pnl>=0?'+':'')+pnl.toFixed(2)+'$'; document.getElementById('totalPnl').className = pnl>=0?'text-green-400':'text-pink-400';
+            document.getElementById('statTotal').innerText = c.length; 
+            document.getElementById('statWin').innerText = c.length?Math.round(w/c.length*100)+'%':'0%';
+            document.getElementById('statPnl').innerText = (pnl>=0?'+':'')+pnl.toFixed(2)+'$'; 
+            document.getElementById('statPnl').className = `font-mono font-bold ${pnl>=0?'text-green-400':'text-pink-400'}`;
+            document.getElementById('totalPnl').innerText = (pnl>=0?'+':'')+pnl.toFixed(2)+'$'; 
+            document.getElementById('totalPnl').className = pnl>=0?'text-green-400':'text-pink-400';
         }
 
         function toggleAccordion(el) {
@@ -349,8 +399,19 @@ const rsi=(c,p=14)=>{let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?
             } catch(e){}
         }
 
-        function scanCore() { const c=document.querySelector('.core');c.style.animation='none';c.offsetHeight;c.style.animation='pulse 4s infinite'; updateTickers(); fetchData(); }
-        function setAmount(pct) { const bal = isDemoMode?balanceDemo:balanceReal; document.getElementById('tradeAmount').value = (bal*(pct/100)).toFixed(2); }
+        function scanCore() { 
+            const c=document.querySelector('.core');
+            c.style.animation='none';
+            c.offsetHeight;
+            c.style.animation='pulse 4s infinite'; 
+            updateTickers(); 
+            fetchData(); 
+        }
+
+        function setAmount(pct) { 
+            const bal = isDemoMode?balanceDemo:balanceReal; 
+            document.getElementById('tradeAmount').value = (bal*(pct/100)).toFixed(2); 
+        }
     </script>
 </body>
 </html>
