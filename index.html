@@ -39,7 +39,7 @@
             justify-content: center;
             align-items: center;
             z-index: 999;
-            transition: opacity 1.5s ease-in-out, visibility 1.5s;
+            transition: opacity 1s ease-in-out, visibility 1s;
         }
 
         #intro-screen.hidden {
@@ -49,36 +49,43 @@
 
         .big-eyes {
             display: flex;
-            gap: 120px; /* Очень сильно раздвинули */
+            gap: 100px; /* Очень широко раздвинуты */
             margin-top: -30px;
         }
 
-        /* --- ФОРМА ГЛАЗ (УЖЕ И ЖЕЛТЫЕ) --- */
+        /* --- ФОРМА ГЛАЗ --- */
         .big-eye {
-            width: 130px; /* Длина */
-            height: 25px; /* Сделали тоньше */
+            width: 150px; /* Очень длинные */
+            height: 25px; /* Тонкие */
             position: relative;
-            border-bottom: 4px solid var(--neon-yellow); /* Желтый неон */
+            border-bottom: 5px solid var(--neon-yellow); /* Жирный желтый неон */
             border-radius: 50% / 0 0 100% 100%; 
-            box-shadow: 0 8px 15px var(--neon-yellow), inset 0 -5px 15px var(--neon-yellow);
+            box-shadow: 0 8px 20px var(--neon-yellow), inset 0 -5px 15px var(--neon-yellow);
             background: transparent; 
         }
 
-        .big-eye.left { transform: rotate(10deg); }
-        .big-eye.right { transform: rotate(-10deg); }
+        .big-eye.left { transform: rotate(8deg); }
+        .big-eye.right { transform: rotate(-8deg); }
 
         /* Черный зрачок */
         .big-pupil {
-            width: 10px;
-            height: 10px;
+            width: 12px;
+            height: 12px;
             background: #000;
             border-radius: 50%;
             position: absolute;
-            bottom: 4px;
+            bottom: 3px;
             left: 50%;
             transform: translateX(-50%);
-            box-shadow: 0 0 8px 2px rgba(0,0,0,0.9); 
-            transition: 0.1s linear;
+            box-shadow: 0 0 10px 3px rgba(0,0,0,0.9); 
+            /* Плавная анимация движения туда-сюда */
+            animation: lookAround 3s ease-in-out infinite alternate;
+        }
+
+        /* Анимация: зрачок ездит влево-вправо */
+        @keyframes lookAround {
+            0% { transform: translate(calc(-50% - 40px), 0); }
+            100% { transform: translate(calc(-50% + 40px), 0); }
         }
 
         /* --- ОСНОВНОЙ КОНТЕНТ --- */
@@ -90,7 +97,7 @@
             max-width: 600px;
             padding: 20px;
             opacity: 0;
-            transition: opacity 1s ease-in-out;
+            transition: opacity 1.5s ease-in-out;
         }
 
         .main-content.visible { opacity: 1; }
@@ -179,6 +186,7 @@
     </div>
 
     <script>
+        // Логика приветствия
         const hour = new Date().getHours();
         const greetingEl = document.getElementById('greeting-text');
         if (hour >= 5 && hour < 12) greetingEl.innerText = 'ДОБРОЕ УТРО';
@@ -187,38 +195,19 @@
 
         const introScreen = document.getElementById('intro-screen');
         const mainContent = document.getElementById('main-content');
-        const bigPupils = document.querySelectorAll('.big-pupil');
+        
+        // Время показа глаз (5 секунд)
         const INTRO_TIME = 5000; 
 
-        function movePupils(x, y) {
-            const rect = introScreen.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
-            const deltaX = x - centerX;
-            const deltaY = y - centerY;
-            const maxDistance = 25; 
-            const distance = Math.min(Math.sqrt(deltaX*deltaX + deltaY*deltaY), maxDistance * 5);
-            const angle = Math.atan2(deltaY, deltaX);
-            const moveX = Math.cos(angle) * Math.min(distance, maxDistance);
-            const moveY = Math.sin(angle) * Math.min(distance, maxDistance);
-            bigPupils.forEach(pupil => {
-                pupil.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px)`;
-            });
-        }
-
-        document.addEventListener('mousemove', (e) => movePupils(e.clientX, e.clientY));
-        document.addEventListener('touchmove', (e) => { if(e.touches.length > 0) movePupils(e.touches[0].clientX, e.touches[0].clientY); });
-
-        let idleInterval = setInterval(() => {
-            const rx = (Math.random() - 0.5) * 30;
-            bigPupils.forEach(pupil => pupil.style.transform = `translate(calc(-50% + ${rx}px), 0px)`);
-        }, 1500);
-        document.addEventListener('mousemove', () => clearInterval(idleInterval));
-
+        // Переключение экранов
         setTimeout(() => {
+            // Глаза исчезают (плавно)
             introScreen.classList.add('hidden');
+            
+            // Круг появляется (плавно)
             mainContent.classList.add('visible');
             
+            // Запуск анимаций круга и текста
             setTimeout(() => {
                 document.getElementById('circle-fill').classList.add('animate-circle');
                 document.getElementById('greeting-text').classList.add('animate-greeting');
@@ -239,6 +228,7 @@
 
         }, INTRO_TIME); 
 
+        // Печатающийся текст
         const textToType = "Добро пожаловать в клуб 91,\nты попал в неизвестность, которая станет твоим началом к новым возможностям.";
         const typewriterEl = document.getElementById('typewriter-text');
         const cursorEl = document.getElementById('cursor');
@@ -264,6 +254,7 @@
             type();
         }
 
+        // Звездное небо
         const canvas = document.getElementById('stars-canvas');
         const ctx = canvas.getContext('2d');
         let width, height, stars = [], meteors = [];
